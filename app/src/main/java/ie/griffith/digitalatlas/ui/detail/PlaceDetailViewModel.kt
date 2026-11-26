@@ -7,8 +7,11 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import ie.griffith.digitalatlas.data.AdditionRepository
 import ie.griffith.digitalatlas.data.PinRepository
+import ie.griffith.digitalatlas.data.local.AdditionType
 import ie.griffith.digitalatlas.data.local.PinnedPlace
+import ie.griffith.digitalatlas.data.local.UserAddition
 import ie.griffith.digitalatlas.data.model.Place
 import ie.griffith.digitalatlas.data.model.WikiSummary
 import ie.griffith.digitalatlas.network.WikipediaClient
@@ -24,11 +27,12 @@ sealed interface FactsState {
     data object Error : FactsState
 }
 
-//loads the wikipedia facts and keeps track of whether this place is pinned, survives rotation.
-//AndroidViewModel because the pin database needs the app's context
+//loads the wikipedia facts, keeps track of whether this place is pinned and holds the user's own
+//additions, survives rotation. AndroidViewModel because the database needs the app's context
 class PlaceDetailViewModel(application: Application) : AndroidViewModel(application) {
 
     private val pinRepository = PinRepository(application)
+    private val additionRepository = AdditionRepository(application)
 
     var factsState by mutableStateOf<FactsState>(FactsState.Loading)
         private set
@@ -37,8 +41,16 @@ class PlaceDetailViewModel(application: Application) : AndroidViewModel(applicat
     var pin by mutableStateOf<PinnedPlace?>(null)
         private set
 
+    //the user's facts and tips for this place, null until the database has answered
+    //so the tab shows a spinner instead of flashing "nothing added yet"
+    var additions by mutableStateOf<List<UserAddition>?>(null)
+        private set
+
     private var loadedTitle: String? = null
     private var pinWatchJob: Job? = null
+    private var additionsWatchJob: Job? = null
+    private var latitude = 0.0
+    private var longitude = 0.0
 
     //called when the screen opens, skips it if this article is already loaded,
     //e.g. after rotating the phone, so it doesn't download it again
@@ -52,12 +64,20 @@ class PlaceDetailViewModel(application: Application) : AndroidViewModel(applicat
         loadedTitle?.let { fetch(it) }
     }
 
-    //listening to the database for this place, so the pin button stays right even if
-    //the place gets pinned or unpinned somewhere else. only started once
-    fun watchPin(latitude: Double, longitude: Double) {
-        if (pinWatchJob != null) return
-        pinWatchJob = viewModelScope.launch {
-            pinRepository.pinFor(latitude, longitude).collect { pin = it }
+    //listening to the database for this place, so the pin button and the additions list stay right
+    //even if something changes elsewhere. only started once, rotating doesn't start them again
+    fun watchPlace(latitude: Double, longitude: Double) {
+        this.latitude = latitude
+        this.longitude = longitude
+        if (pinWatchJob == null) {
+            pinWatchJob = viewModelScope.launch {
+                pinRepository.pinFor(latitude, longitude).collect { pin = it }
+            }
+        }
+        if (additionsWatchJob == null) {
+            additionsWatchJob = viewModelScope.launch {
+                additionRepository.additionsFor(latitude, longitude).collect { additions = it }
+            }
         }
     }
 
@@ -67,6 +87,21 @@ class PlaceDetailViewModel(application: Application) : AndroidViewModel(applicat
             val current = pin
             if (current == null) pinRepository.pin(place) else pinRepository.unpin(current)
         }
+    }
+
+    //the create part of CRUD for the user_additions table
+    fun addAddition(type: AdditionType, title: String, text: String) {
+        viewModelScope.launch { additionRepository.add(latitude, longitude, type, title, text) }
+    }
+
+    //the update part
+    fun updateAddition(addition: UserAddition, type: AdditionType, title: String, text: String) {
+        viewModelScope.launch { additionRepository.update(addition, type, title, text) }
+    }
+
+    //the delete part, only called after the user confirms in the dialog
+    fun deleteAddition(addition: UserAddition) {
+        viewModelScope.launch { additionRepository.delete(addition) }
     }
 
     private fun fetch(title: String) {

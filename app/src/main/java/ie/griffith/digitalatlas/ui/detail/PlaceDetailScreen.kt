@@ -1,6 +1,5 @@
 package ie.griffith.digitalatlas.ui.detail
 
-import android.R.attr.country
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,7 +14,6 @@ import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.outlined.Attractions
-import androidx.compose.material.icons.outlined.EditNote
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -80,7 +78,7 @@ fun PlaceDetailScreen(
     //and watching the database so the pin button knows whether this place is saved
     LaunchedEffect(Unit) {
         viewModel.loadFacts(wikiTitle ?: name)
-        viewModel.watchPin(latitude, longitude)
+        viewModel.watchPlace(latitude, longitude)
     }
     //the place as one object, so it can be saved when the pin button is pressed
     val place = remember {
@@ -207,10 +205,11 @@ fun PlaceDetailScreen(
                         title = stringResource(R.string.to_visit_placeholder_title),
                         message = stringResource(R.string.to_visit_placeholder_message)
                     )
-                    DetailTab.MY_ADDITIONS -> EmptyState(
-                        icon = Icons.Outlined.EditNote,
-                        title = stringResource(R.string.additions_placeholder_title),
-                        message = stringResource(R.string.additions_placeholder_message)
+                    DetailTab.MY_ADDITIONS -> AdditionsTab(
+                        additions = viewModel.additions,
+                        onAdd = viewModel::addAddition,
+                        onUpdate = viewModel::updateAddition,
+                        onDelete = viewModel::deleteAddition
                     )
                 }
             }

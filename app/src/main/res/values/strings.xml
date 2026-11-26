@@ -34,7 +34,7 @@
     <string name="to_visit_placeholder_title">Places to visit</string>
     <string name="to_visit_placeholder_message">Notable spots near here will be listed in the next milestone.</string>
     <string name="additions_placeholder_title">Nothing added yet</string>
-    <string name="additions_placeholder_message">You\'ll be able to add your own facts and tips in the next milestone.</string>
+    <string name="additions_placeholder_message">Add your own facts and tips about this place. They\'re saved on your phone.</string>
 
     <!--settings screen-->
     <string name="appearance">Appearance</string>
@@ -58,8 +58,7 @@
 
     <!--facts tab-->
     <string name="facts_not_found_title">No Wikipedia article yet</string>
-    <string name="facts_not_found_message">Smaller places often don\'t have one. You\'ll be able to add your own facts in the next milestone.</string>
-    <string name="facts_error_title">Couldn\'t load facts</string>
+    <string name="facts_not_found_message">Smaller places often don\'t have one. You can add your own facts in the My additions tab.</string>    <string name="facts_error_title">Couldn\'t load facts</string>
     <string name="facts_error_message">Check your internet connection and try again.</string>
     <string name="from_wikipedia">From Wikipedia, the free encyclopedia</string>
     <string name="place_photo">Photo of %1$s</string>
@@ -104,4 +103,22 @@
 
     <!--shake to discover-->
     <string name="discover_cd">Take me somewhere random</string>
+
+    <!--my additions tab-->
+    <string name="add_addition">Add</string>
+    <string name="add_addition_title">Add a fact or tip</string>
+    <string name="edit_addition_title">Edit your addition</string>
+    <string name="addition_type_fact">Fact</string>
+    <string name="addition_type_tip">Tip</string>
+    <string name="addition_title_label">Title</string>
+    <string name="addition_title_hint">e.g. Best chipper in town</string>
+    <string name="addition_text_label">Details</string>
+    <string name="addition_text_hint">What you know or would recommend</string>
+    <string name="added_on">Added %1$s</string>
+    <string name="edited_on">Edited %1$s</string>
+    <string name="edit_addition_cd">Edit %1$s</string>
+    <string name="delete_addition_cd">Delete %1$s</string>
+    <string name="delete_addition_title">Delete %1$s?</string>
+    <string name="delete_addition_message">It will be removed from this place for good.</string>
+    <string name="delete">Delete</string>
 </resources>
