@@ -9,6 +9,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ie.griffith.digitalatlas.data.SettingsRepository
+import ie.griffith.digitalatlas.sensors.hasAccelerometer
 import ie.griffith.digitalatlas.ui.theme.DigitalAtlasTheme
 import ie.griffith.digitalatlas.ui.theme.ThemeMode
 import kotlinx.coroutines.launch
@@ -22,8 +23,12 @@ class SettingsActivity : ComponentActivity() {
 
         setContent {
             val repository = remember { SettingsRepository(applicationContext) }
-            //reading the saved choice so the selector shows what's actually saved
+            //reading the saved choices so the screen shows what's actually saved
             val themeMode by repository.themeMode.collectAsStateWithLifecycle(initialValue = ThemeMode.SYSTEM)
+            val shakeEnabled by repository.shakeEnabled.collectAsStateWithLifecycle(initialValue = true)
+            val tiltEnabled by repository.tiltEnabled.collectAsStateWithLifecycle(initialValue = false)
+            //checked once, a phone doesn't gain or lose sensors while the app is open
+            val sensorsAvailable = remember { hasAccelerometer(applicationContext) }
             //scope for saving, since writing to datastore is a suspend function
             val scope = rememberCoroutineScope()
 
@@ -31,9 +36,12 @@ class SettingsActivity : ComponentActivity() {
                 SettingsScreen(
                     themeMode = themeMode,
                     //saving straight away, every open screen is listening and updates itself
-                    onThemeModeChange = { mode ->
-                        scope.launch { repository.setThemeMode(mode) }
-                    },
+                    onThemeModeChange = { mode -> scope.launch { repository.setThemeMode(mode) } },
+                    shakeEnabled = shakeEnabled,
+                    onShakeEnabledChange = { on -> scope.launch { repository.setShakeEnabled(on) } },
+                    tiltEnabled = tiltEnabled,
+                    onTiltEnabledChange = { on -> scope.launch { repository.setTiltEnabled(on) } },
+                    sensorsAvailable = sensorsAvailable,
                     onBack = { finish() }
                 )
             }

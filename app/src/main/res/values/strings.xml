@@ -45,9 +45,9 @@
     <string name="sensors_section">Sensors &amp; location</string>
     <string name="shake_to_discover">Shake to discover</string>
     <string name="shake_to_discover_desc">Shake your phone to jump to a random place</string>
-    <string name="use_location">Use my location</string>
-    <string name="use_location_desc">Centre the map on where you are</string>
-    <string name="coming_next_milestone">Coming in the next milestone</string>
+    <string name="tilt_to_pan">Tilt to move the map</string>
+    <string name="tilt_to_pan_desc">Tilt your phone to slide the map around</string>
+    <string name="no_accelerometer">This phone doesn\'t have a motion sensor</string>
     <string name="about_section">About &amp; data sources</string>
     <string name="source_osm_title">Map data</string>
     <string name="source_osm_desc">© OpenStreetMap contributors, available under the Open Database Licence</string>
@@ -93,4 +93,15 @@
     <!--pin button on the details page-->
     <string name="pin_place_cd">Pin this place</string>
     <string name="unpin_place_cd">Unpin this place</string>
+
+    <!--my location button-->
+    <string name="my_location_cd">Show my location</string>
+    <string name="you_are_here">You are here</string>
+    <string name="location_denied">Location permission is off. You can still explore by tapping the map.</string>
+    <string name="location_off">Location is turned off on this phone</string>
+    <string name="location_not_found">Couldn\'t find your location, try again in a moment</string>
+    <string name="open_settings">Settings</string>
+
+    <!--shake to discover-->
+    <string name="discover_cd">Take me somewhere random</string>
 </resources>

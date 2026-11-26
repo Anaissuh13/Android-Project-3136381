@@ -9,6 +9,8 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import ie.griffith.digitalatlas.data.PinRepository
+import ie.griffith.digitalatlas.data.DISCOVER_CITIES
+import ie.griffith.digitalatlas.data.DiscoverCity
 import ie.griffith.digitalatlas.data.local.PinnedPlace
 import ie.griffith.digitalatlas.data.local.toPlace
 import ie.griffith.digitalatlas.data.model.Place
@@ -56,8 +58,22 @@ class MapViewModel(application: Application) : AndroidViewModel(application) {
     var flyToTarget by mutableStateOf<GeoPoint?>(null)
         private set
 
+    //where the user is, null until they press the location button. kept in the viewmodel only,
+    //never saved to the database or sent to any server
+    var myLocation by mutableStateOf<GeoPoint?>(null)
+        private set
+
+    //true while waiting for the phone's location, the button shows a spinner
+    var isLocating by mutableStateOf(false)
+        private set
+
+    //why the location couldn't be found, the map shows it as a message then clears it
+    var locationProblem by mutableStateOf<LocationProblem?>(null)
+        private set
+
     private var lookupJob: Job? = null
     private var lastRequestTime = 0L
+    private var lastDiscovered: DiscoverCity? = null
 
     fun onMapTapped(lat: Double, lon: Double) {
         selectedPoint = GeoPoint(lat, lon)
@@ -119,6 +135,51 @@ class MapViewModel(application: Application) : AndroidViewModel(application) {
             val existing = pins.value.find { it.latitude == place.latitude && it.longitude == place.longitude }
             if (existing == null) pinRepository.pin(place) else pinRepository.unpin(existing)
         }
+    }
+
+    //shake or the dice button: picks a random city (never the same one twice in a row),
+    //flies there and looks it up like a normal tap so its card opens
+    fun discoverRandomPlace() {
+        val city = DISCOVER_CITIES.filter { it != lastDiscovered }.random()
+        lastDiscovered = city
+        flyToTarget = GeoPoint(city.latitude, city.longitude)
+        onMapTapped(city.latitude, city.longitude)
+    }
+
+    //the "my location" button. finds the phone once, puts the blue dot there and flies to it
+    fun locateUser() {
+        //ignoring extra presses while it's still looking
+        if (isLocating) return
+        isLocating = true
+        viewModelScope.launch {
+            val result = try {
+                findMyLocation(getApplication())
+            } catch (e: SecurityException) {
+                //permission was taken away in settings while the app was open
+                LocationResult.Failed(LocationProblem.PERMISSION_DENIED)
+            }
+            when (result) {
+                is LocationResult.Success -> {
+                    //closing the old place's card, otherwise it stays open showing a place far away from the dot
+                    clearSelection()
+                    val point = GeoPoint(result.location.latitude, result.location.longitude)
+                    myLocation = point
+                    flyToTarget = point
+                }
+                is LocationResult.Failed -> locationProblem = result.problem
+            }
+            isLocating = false
+        }
+    }
+
+    //the user said no in the permission popup
+    fun onLocationDenied() {
+        locationProblem = LocationProblem.PERMISSION_DENIED
+    }
+
+    //the map screen calls this once the message has been shown
+    fun onLocationProblemShown() {
+        locationProblem = null
     }
 
     //used by the retry button on the card when the lookup failed
