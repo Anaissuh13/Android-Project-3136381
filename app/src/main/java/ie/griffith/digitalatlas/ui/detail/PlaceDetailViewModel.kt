@@ -46,11 +46,17 @@ class PlaceDetailViewModel(application: Application) : AndroidViewModel(applicat
     var additions by mutableStateOf<List<UserAddition>?>(null)
         private set
 
+    //notable spots near this place for the "to visit" tab
+    var toVisitState by mutableStateOf<ToVisitState>(ToVisitState.Loading)
+        private set
+
     private var loadedTitle: String? = null
     private var pinWatchJob: Job? = null
     private var additionsWatchJob: Job? = null
     private var latitude = 0.0
     private var longitude = 0.0
+    private var nearbyRequested = false
+    private var excludedTitle: String? = null
 
     //called when the screen opens, skips it if this article is already loaded,
     //e.g. after rotating the phone, so it doesn't download it again
@@ -77,6 +83,37 @@ class PlaceDetailViewModel(application: Application) : AndroidViewModel(applicat
         if (additionsWatchJob == null) {
             additionsWatchJob = viewModelScope.launch {
                 additionRepository.additionsFor(latitude, longitude).collect { additions = it }
+            }
+        }
+    }
+
+    //the "to visit" tab. only downloads once, so rotating the phone doesn't load it again.
+    //the place's own article is left out since it's already on the facts tab
+    fun loadNearby(latitude: Double, longitude: Double, ownTitle: String) {
+        if (nearbyRequested) return
+        nearbyRequested = true
+        this.latitude = latitude
+        this.longitude = longitude
+        excludedTitle = ownTitle
+        fetchNearby()
+    }
+
+    fun retryNearby() {
+        fetchNearby()
+    }
+
+    private fun fetchNearby() {
+        toVisitState = ToVisitState.Loading
+        viewModelScope.launch {
+            toVisitState = try {
+                val places = WikipediaClient.nearby(latitude, longitude)
+                    .filterNot { it.title.equals(excludedTitle, ignoreCase = true) }
+                if (places.isEmpty()) ToVisitState.Empty else ToVisitState.Loaded(places)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e("DigitalAtlas", "Nearby lookup failed", e)
+                ToVisitState.Error
             }
         }
     }

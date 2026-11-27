@@ -1,6 +1,5 @@
 package ie.griffith.digitalatlas.ui.detail
 
-import android.R.attr.country
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -48,6 +47,24 @@ class PlaceDetailActivity : ComponentActivity() {
                     onShare = { sharePlace(name, subtitle, latitude, longitude) },
                     onOpenInMaps = { openInMaps(name, latitude, longitude) },
                     onOpenWikipedia = { url -> openUrl(url) },
+                    //explicit intent again: opening a new details page for the nearby spot on top of this one,
+                    //so pressing back comes back here
+                    onOpenNearby = { nearby ->
+                        startActivity(
+                            newIntent(
+                                this,
+                                Place(
+                                    name = nearby.title,
+                                    subtitle = nearby.description.orEmpty(),
+                                    country = country,
+                                    latitude = nearby.latitude,
+                                    longitude = nearby.longitude,
+                                    population = null,
+                                    wikipediaTitle = nearby.title
+                                )
+                            )
+                        )
+                    },
                     //finish() closes this activity and goes back to the map
                     onBack = { finish() }
                 )

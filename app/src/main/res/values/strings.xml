@@ -31,8 +31,9 @@
     <string name="tab_facts">Facts</string>
     <string name="tab_to_visit">To visit</string>
     <string name="tab_my_additions">My additions</string>
-    <string name="to_visit_placeholder_title">Places to visit</string>
-    <string name="to_visit_placeholder_message">Notable spots near here will be listed in the next milestone.</string>
+    <string name="to_visit_empty_title">Nothing notable nearby</string>
+    <string name="to_visit_empty_message">Wikipedia doesn\'t have any articles about places within 10 km of here.</string>
+    <string name="to_visit_error_title">Couldn\'t load nearby places</string>
     <string name="additions_placeholder_title">Nothing added yet</string>
     <string name="additions_placeholder_message">Add your own facts and tips about this place. They\'re saved on your phone.</string>
 
@@ -121,4 +122,14 @@
     <string name="delete_addition_title">Delete %1$s?</string>
     <string name="delete_addition_message">It will be removed from this place for good.</string>
     <string name="delete">Delete</string>
+
+    <!--search bar-->
+    <string name="search_hint">Search places</string>
+    <string name="clear_search_cd">Clear search</string>
+    <string name="search_no_results">No places found for \"%1$s\"</string>
+    <string name="search_error">Couldn\'t search right now. Check your internet connection.</string>
+
+    <!--to visit tab-->
+    <string name="distance_metres">%1$d m away</string>
+    <string name="distance_km">%1$.1f km away</string>
 </resources>

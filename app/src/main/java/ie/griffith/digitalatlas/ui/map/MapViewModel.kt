@@ -15,6 +15,7 @@ import ie.griffith.digitalatlas.data.local.PinnedPlace
 import ie.griffith.digitalatlas.data.local.toPlace
 import ie.griffith.digitalatlas.data.model.Place
 import ie.griffith.digitalatlas.network.NominatimClient
+import ie.griffith.digitalatlas.network.PhotonClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -73,6 +74,12 @@ class MapViewModel(application: Application) : AndroidViewModel(application) {
 
     private var lookupJob: Job? = null
     private var lastRequestTime = 0L
+    //what's typed in the search box and what the results are showing
+    var searchQuery by mutableStateOf("")
+        private set
+    var searchState by mutableStateOf<SearchState>(SearchState.Idle)
+        private set
+    private var searchJob: Job? = null
     private var lastDiscovered: DiscoverCity? = null
 
     fun onMapTapped(lat: Double, lon: Double) {
@@ -194,8 +201,54 @@ class MapViewModel(application: Application) : AndroidViewModel(application) {
         selectedPoint = null
     }
 
+    //called on every key press in the search box. waits until the user stops typing for a moment
+    //(debouncing) so photon gets one request instead of one per letter
+    fun onSearchQueryChange(query: String) {
+        searchQuery = query
+        //cancelling the search for the older text, its results would be out of date anyway
+        searchJob?.cancel()
+        if (query.isBlank() || query.trim().length < MIN_SEARCH_LENGTH) {
+            searchState = SearchState.Idle
+            return
+        }
+        searchJob = viewModelScope.launch {
+            delay(SEARCH_DEBOUNCE_MS)
+            searchState = SearchState.Loading
+            searchState = try {
+                val places = PhotonClient.search(query.trim())
+                if (places.isEmpty()) SearchState.NoResults else SearchState.Results(places)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                Log.e(TAG, "Search failed", e)
+                SearchState.Error
+            }
+        }
+    }
+
+    //a search result was tapped: closing the search, flying there and opening its card straight away.
+    //photon already gave us the name and region, so no extra nominatim lookup is needed
+    fun onSearchResultClick(place: Place) {
+        clearSearch()
+        lookupJob?.cancel()
+        val point = GeoPoint(place.latitude, place.longitude)
+        selectedPoint = point
+        lookupState = PlaceLookupState.Found(place)
+        flyToTarget = point
+    }
+
+    fun clearSearch() {
+        searchJob?.cancel()
+        searchQuery = ""
+        searchState = SearchState.Idle
+    }
+
     companion object {
         private const val TAG = "DigitalAtlas"
         private const val MIN_REQUEST_GAP_MS = 1_000L
+        //waiting this long after the last key press before searching
+        private const val SEARCH_DEBOUNCE_MS = 400L
+        //a single letter would match half the world, so waiting for at least two
+        private const val MIN_SEARCH_LENGTH = 2
     }
 }

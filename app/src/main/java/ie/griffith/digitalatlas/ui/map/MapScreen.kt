@@ -417,6 +417,18 @@ fun MapScreen(
             )
         }
 
+        //search box across the top, leaving room on the right for the location and dice buttons
+        MapSearchBar(
+            query = viewModel.searchQuery,
+            state = viewModel.searchState,
+            onQueryChange = viewModel::onSearchQueryChange,
+            onResultClick = viewModel::onSearchResultClick,
+            onClear = viewModel::clearSearch,
+            modifier = Modifier
+                .align(Alignment.TopStart)
+                .padding(start = 16.dp, top = 12.dp, end = 72.dp)
+        )
+
         //card slides up from the bottom when a place is selected and back down when it's closed
         AnimatedVisibility(
             visible = selectedPoint != null,
@@ -448,6 +460,11 @@ fun MapScreen(
     //back button closes the card first instead of leaving the app
     BackHandler(enabled = selectedPoint != null) {
         viewModel.clearSelection()
+    }
+
+    //back closes the search first, it's added after the card's handler so it gets the back press first
+    BackHandler(enabled = viewModel.searchQuery.isNotEmpty()) {
+        viewModel.clearSearch()
     }
 }
 

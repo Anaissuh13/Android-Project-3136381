@@ -13,7 +13,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.outlined.Attractions
 import androidx.compose.material.icons.outlined.Place
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -33,7 +32,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import ie.griffith.digitalatlas.R
-import ie.griffith.digitalatlas.ui.components.EmptyState
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.abs
@@ -47,6 +45,7 @@ import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.remember
+import ie.griffith.digitalatlas.data.model.NearbyPlace
 import ie.griffith.digitalatlas.data.model.Place
 
 //Header, "Open in Maps", the 3 tabs with
@@ -72,13 +71,16 @@ fun PlaceDetailScreen(
     onShare: () -> Unit,
     onOpenInMaps: () -> Unit,
     onOpenWikipedia: (String) -> Unit,
+    //a card in the "to visit" tab was tapped, PlaceDetailActivity opens that place's own details page
+    onOpenNearby: (NearbyPlace) -> Unit,
     viewModel: PlaceDetailViewModel = viewModel()
 ) {
-    //loading the facts once when the screen opens (falling back to the place name if osm had no article),
-    //and watching the database so the pin button knows whether this place is saved
+    //loading the facts and the nearby places once when the screen opens (falling back to the place name
+    //if osm had no article), and watching the database so the pin button and my additions stay up to date
     LaunchedEffect(Unit) {
         viewModel.loadFacts(wikiTitle ?: name)
         viewModel.watchPlace(latitude, longitude)
+        viewModel.loadNearby(latitude, longitude, wikiTitle ?: name)
     }
     //the place as one object, so it can be saved when the pin button is pressed
     val place = remember {
@@ -200,10 +202,10 @@ fun PlaceDetailScreen(
                         onRetry = viewModel::retry,
                         onOpenWikipedia = onOpenWikipedia
                     )
-                    DetailTab.TO_VISIT -> EmptyState(
-                        icon = Icons.Outlined.Attractions,
-                        title = stringResource(R.string.to_visit_placeholder_title),
-                        message = stringResource(R.string.to_visit_placeholder_message)
+                    DetailTab.TO_VISIT -> ToVisitTab(
+                        state = viewModel.toVisitState,
+                        onPlaceClick = onOpenNearby,
+                        onRetry = viewModel::retryNearby
                     )
                     DetailTab.MY_ADDITIONS -> AdditionsTab(
                         additions = viewModel.additions,
