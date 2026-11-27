@@ -62,11 +62,14 @@ import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import org.osmdroid.views.CustomZoomButtonsDisplay
 import ie.griffith.digitalatlas.ui.theme.CoralTertiaryLight
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Casino
+import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material3.Icon
 import androidx.compose.ui.platform.LocalHapticFeedback
 import ie.griffith.digitalatlas.R
@@ -75,6 +78,9 @@ import ie.griffith.digitalatlas.sensors.AccelerometerEffect
 import ie.griffith.digitalatlas.sensors.ShakeDetector
 import ie.griffith.digitalatlas.sensors.TiltPanner
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.foundation.layout.Column
+
 
 //starting position, centred on ireland
 private const val START_LAT = 53.4
@@ -102,6 +108,9 @@ private val DarkMapFilter = ColorMatrixColorFilter(
     )
 )
 
+//the search box and the place card stop growing past this on wide screens like landscape
+private val MAX_OVERLAY_WIDTH = 560.dp
+
 @Composable
 fun MapScreen(
     modifier: Modifier = Modifier,
@@ -110,6 +119,8 @@ fun MapScreen(
     viewModel: MapViewModel = viewModel()
 ) {
     val context = LocalContext.current
+    //pixels per dp, used to size the pins and the blue dot the same on every screen
+    val screenDensity = LocalDensity.current.density
     val lifecycleOwner = LocalLifecycleOwner.current
 
     //rememberSaveable survives switching tabs, so the map reopens where the user left it
@@ -150,17 +161,8 @@ fun MapScreen(
             setMultiTouchControls(true)
             //scaling tiles to the screen density, otherwise on high dpi phones the map text is tiny
             isTilesScaledToDpi = true
-            //showing +/- buttons only when the map is touched, then fading them out,
-            //so users who can't pinch easily can still zoom without the buttons cluttering the map
-            zoomController.setVisibility(CustomZoomButtonsController.Visibility.SHOW_AND_FADEOUT)
-
-            //stacking the +/- buttons on the left edge in the middle of the screen,
-            //so the preview card at the bottom never covers them and the user can zoom while it's open
-            zoomController.display.setPositions(
-                false,
-                CustomZoomButtonsDisplay.HorizontalPosition.LEFT,
-                CustomZoomButtonsDisplay.VerticalPosition.CENTER
-            )
+            //hiding osmdroid's own +/- buttons, the app draws its own material ones on top of the map instead
+            zoomController.setVisibility(CustomZoomButtonsController.Visibility.NEVER)
 
             //stopping the world from repeating sideways and scrolling into empty grey space
             isHorizontalMapRepetitionEnabled = false
@@ -219,7 +221,7 @@ fun MapScreen(
         AtlasPinDrawable(
             fillColor = pinColor,
             dotColor = android.graphics.Color.WHITE,
-            density = context.resources.displayMetrics.density
+            density = screenDensity
         )
     }
     //teal version of the same pin for saved places
@@ -227,7 +229,7 @@ fun MapScreen(
         AtlasPinDrawable(
             fillColor = savedPinColor,
             dotColor = android.graphics.Color.WHITE,
-            density = context.resources.displayMetrics.density
+            density = screenDensity
         )
     }
     //one marker per saved pin, stored by the pin's database id so each can be added or removed on its own
@@ -235,7 +237,7 @@ fun MapScreen(
 
     //blue dot for the user's own location, a plain circle so it can't be mixed up with the place pins
     val myLocationMarker = remember(mapView) {
-        val density = context.resources.displayMetrics.density
+        val density = screenDensity
         Marker(mapView).apply {
             //centred on the spot, unlike the pins which point down at it
             setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
@@ -417,6 +419,22 @@ fun MapScreen(
             )
         }
 
+        //material zoom buttons on the left edge, matching the location and dice buttons.
+        //they replace osmdroid's built in square ones, which looked out of place next to the rest of the app
+        Column(
+            modifier = Modifier
+                .align(Alignment.CenterStart)
+                .padding(start = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            SmallFloatingActionButton(onClick = { mapView.controller.zoomIn() }) {
+                Icon(imageVector = Icons.Filled.Add, contentDescription = stringResource(R.string.zoom_in_cd))
+            }
+            SmallFloatingActionButton(onClick = { mapView.controller.zoomOut() }) {
+                Icon(imageVector = Icons.Filled.Remove, contentDescription = stringResource(R.string.zoom_out_cd))
+            }
+        }
+
         //search box across the top, leaving room on the right for the location and dice buttons
         MapSearchBar(
             query = viewModel.searchQuery,
@@ -427,13 +445,16 @@ fun MapScreen(
             modifier = Modifier
                 .align(Alignment.TopStart)
                 .padding(start = 16.dp, top = 12.dp, end = 72.dp)
+                .widthIn(max = MAX_OVERLAY_WIDTH)
         )
 
         //card slides up from the bottom when a place is selected and back down when it's closed
         AnimatedVisibility(
             visible = selectedPoint != null,
-            modifier = Modifier.align(Alignment.BottomCenter),
-            enter = slideInVertically { fullHeight -> fullHeight } + fadeIn(),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                //on wide screens (landscape, tablets) the card stays phone sized instead of covering the map
+                .widthIn(max = MAX_OVERLAY_WIDTH),            enter = slideInVertically { fullHeight -> fullHeight } + fadeIn(),
             exit = slideOutVertically { fullHeight -> fullHeight } + fadeOut()
         ) {
             //the place on the card, null while it's loading or there's nothing there

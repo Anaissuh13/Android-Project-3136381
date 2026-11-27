@@ -7,7 +7,6 @@
 
     <!--top bar-->
     <string name="settings">Settings</string>
-    <string name="coming_soon">Coming soon</string>
 
     <!--pinned screen-->
     <string name="pinned_empty_title">No pinned places yet</string>
@@ -132,4 +131,8 @@
     <!--to visit tab-->
     <string name="distance_metres">%1$d m away</string>
     <string name="distance_km">%1$.1f km away</string>
+
+    <!--map zoom buttons-->
+    <string name="zoom_in_cd">Zoom in</string>
+    <string name="zoom_out_cd">Zoom out</string>
 </resources>
