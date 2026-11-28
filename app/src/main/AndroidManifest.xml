@@ -6,6 +6,9 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!--checking if the phone is online before making requests-->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <!--finding the user on the map with the "my location" button, asked for at runtime-->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <application
         android:allowBackup="true"
@@ -19,7 +22,7 @@
         <activity
             android:name=".MainActivity"
             android:exported="true"
-            android:label="@string/app_name"
+             android:label="@string/app_name"
             android:theme="@style/Theme.DigitalAtlas"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>

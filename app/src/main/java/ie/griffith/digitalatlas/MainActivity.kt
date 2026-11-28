@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
         //setting up osmdroid once before any map is created
         val osmConfig = Configuration.getInstance()
         osmConfig.load(this, getSharedPreferences("osmdroid", MODE_PRIVATE))
-        //openstreetmap blocks apps that don't identify themselves, using the package name as the user agent
+        //OpenStreetMap blocks apps that don't identify themselves, using the package name as the user agent
         osmConfig.userAgentValue = packageName
         //keeping downloaded tiles in the app's own cache folder so no storage permission is needed
         osmConfig.osmdroidBasePath = File(cacheDir, "osmdroid")

@@ -7,7 +7,6 @@
 
     <!--top bar-->
     <string name="settings">Settings</string>
-    <string name="coming_soon">Coming soon</string>
 
     <!--pinned screen-->
     <string name="pinned_empty_title">No pinned places yet</string>
@@ -19,7 +18,7 @@
     <string name="population">Population %1$s</string>
     <string name="see_details">See details</string>
     <string name="pin">Pin</string>
-    <string name="pin_coming_soon">Pinning places comes with the database in the next milestone</string>
+    <string name="pinned">Pinned</string>
     <string name="nothing_here_title">Nothing to see here</string>
     <string name="nothing_here_message">Looks like open water. Try tapping on land.</string>
     <string name="lookup_error_title">Couldn\'t reach the map service</string>
@@ -31,10 +30,11 @@
     <string name="tab_facts">Facts</string>
     <string name="tab_to_visit">To visit</string>
     <string name="tab_my_additions">My additions</string>
-    <string name="to_visit_placeholder_title">Places to visit</string>
-    <string name="to_visit_placeholder_message">Notable spots near here will be listed in the next milestone.</string>
+    <string name="to_visit_empty_title">Nothing notable nearby</string>
+    <string name="to_visit_empty_message">Wikipedia doesn\'t have any articles about places within 10 km of here.</string>
+    <string name="to_visit_error_title">Couldn\'t load nearby places</string>
     <string name="additions_placeholder_title">Nothing added yet</string>
-    <string name="additions_placeholder_message">You\'ll be able to add your own facts and tips in the next milestone.</string>
+    <string name="additions_placeholder_message">Add your own facts and tips about this place. They\'re saved on your phone.</string>
 
     <!--settings screen-->
     <string name="appearance">Appearance</string>
@@ -45,9 +45,9 @@
     <string name="sensors_section">Sensors &amp; location</string>
     <string name="shake_to_discover">Shake to discover</string>
     <string name="shake_to_discover_desc">Shake your phone to jump to a random place</string>
-    <string name="use_location">Use my location</string>
-    <string name="use_location_desc">Centre the map on where you are</string>
-    <string name="coming_next_milestone">Coming in the next milestone</string>
+    <string name="tilt_to_pan">Tilt to move the map</string>
+    <string name="tilt_to_pan_desc">Tilt your phone to slide the map around</string>
+    <string name="no_accelerometer">This phone doesn\'t have a motion sensor</string>
     <string name="about_section">About &amp; data sources</string>
     <string name="source_osm_title">Map data</string>
     <string name="source_osm_desc">© OpenStreetMap contributors, available under the Open Database Licence</string>
@@ -58,8 +58,7 @@
 
     <!--facts tab-->
     <string name="facts_not_found_title">No Wikipedia article yet</string>
-    <string name="facts_not_found_message">Smaller places often don\'t have one. You\'ll be able to add your own facts in the next milestone.</string>
-    <string name="facts_error_title">Couldn\'t load facts</string>
+    <string name="facts_not_found_message">Smaller places often don\'t have one. You can add your own facts in the My additions tab.</string>    <string name="facts_error_title">Couldn\'t load facts</string>
     <string name="facts_error_message">Check your internet connection and try again.</string>
     <string name="from_wikipedia">From Wikipedia, the free encyclopedia</string>
     <string name="place_photo">Photo of %1$s</string>
@@ -70,4 +69,70 @@
     <string name="open_in_maps">Open in Maps</string>
     <string name="read_full_article">Read the full article</string>
     <string name="no_app_found">No app found to open this</string>
+
+
+    <!--pinned places list-->
+    <string name="status_want_to_visit">Want to visit</string>
+    <string name="status_visiting">Visiting</string>
+    <string name="pinned_on">Pinned %1$s</string>
+    <string name="edit_pin_cd">Edit %1$s</string>
+    <string name="remove_pin_cd">Remove %1$s</string>
+    <string name="edit_pin_title">Edit %1$s</string>
+    <string name="status_label">Status</string>
+    <string name="note_label">Note</string>
+    <string name="note_hint">e.g. Go in summer, try the market</string>
+    <string name="note_counter">%1$d/%2$d</string>
+    <string name="save">Save</string>
+    <string name="cancel">Cancel</string>
+    <string name="remove">Remove</string>
+    <string name="remove_pin_title">Remove %1$s?</string>
+    <string name="remove_pin_message">It will be taken off your pinned places and the map, along with its note.</string>
+
+
+    <!--pin button on the details page-->
+    <string name="pin_place_cd">Pin this place</string>
+    <string name="unpin_place_cd">Unpin this place</string>
+
+    <!--my location button-->
+    <string name="my_location_cd">Show my location</string>
+    <string name="you_are_here">You are here</string>
+    <string name="location_denied">Location permission is off. You can still explore by tapping the map.</string>
+    <string name="location_off">Location is turned off on this phone</string>
+    <string name="location_not_found">Couldn\'t find your location, try again in a moment</string>
+    <string name="open_settings">Settings</string>
+
+    <!--shake to discover-->
+    <string name="discover_cd">Take me somewhere random</string>
+
+    <!--my additions tab-->
+    <string name="add_addition">Add</string>
+    <string name="add_addition_title">Add a fact or tip</string>
+    <string name="edit_addition_title">Edit your addition</string>
+    <string name="addition_type_fact">Fact</string>
+    <string name="addition_type_tip">Tip</string>
+    <string name="addition_title_label">Title</string>
+    <string name="addition_title_hint">e.g. Best chipper in town</string>
+    <string name="addition_text_label">Details</string>
+    <string name="addition_text_hint">What you know or would recommend</string>
+    <string name="added_on">Added %1$s</string>
+    <string name="edited_on">Edited %1$s</string>
+    <string name="edit_addition_cd">Edit %1$s</string>
+    <string name="delete_addition_cd">Delete %1$s</string>
+    <string name="delete_addition_title">Delete %1$s?</string>
+    <string name="delete_addition_message">It will be removed from this place for good.</string>
+    <string name="delete">Delete</string>
+
+    <!--search bar-->
+    <string name="search_hint">Search places</string>
+    <string name="clear_search_cd">Clear search</string>
+    <string name="search_no_results">No places found for \"%1$s\"</string>
+    <string name="search_error">Couldn\'t search right now. Check your internet connection.</string>
+
+    <!--to visit tab-->
+    <string name="distance_metres">%1$d m away</string>
+    <string name="distance_km">%1$.1f km away</string>
+
+    <!--map zoom buttons-->
+    <string name="zoom_in_cd">Zoom in</string>
+    <string name="zoom_out_cd">Zoom out</string>
 </resources>

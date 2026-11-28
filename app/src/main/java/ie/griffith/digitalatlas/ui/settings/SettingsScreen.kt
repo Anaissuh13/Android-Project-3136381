@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -24,6 +25,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import ie.griffith.digitalatlas.R
 import ie.griffith.digitalatlas.ui.theme.ThemeMode
@@ -33,6 +35,12 @@ import ie.griffith.digitalatlas.ui.theme.ThemeMode
 fun SettingsScreen(
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
+    shakeEnabled: Boolean,
+    onShakeEnabledChange: (Boolean) -> Unit,
+    tiltEnabled: Boolean,
+    onTiltEnabledChange: (Boolean) -> Unit,
+    //false on phones without an accelerometer, both sensor switches are greyed out then
+    sensorsAvailable: Boolean,
     onBack: () -> Unit
 ) {
     Scaffold(
@@ -73,13 +81,19 @@ fun SettingsScreen(
             )
 
             SectionHeader(text = stringResource(R.string.sensors_section))
-            ComingSoonSwitchRow(
+            SwitchRow(
                 title = stringResource(R.string.shake_to_discover),
-                description = stringResource(R.string.shake_to_discover_desc)
+                description = stringResource(R.string.shake_to_discover_desc),
+                checked = shakeEnabled,
+                enabled = sensorsAvailable,
+                onCheckedChange = onShakeEnabledChange
             )
-            ComingSoonSwitchRow(
-                title = stringResource(R.string.use_location),
-                description = stringResource(R.string.use_location_desc)
+            SwitchRow(
+                title = stringResource(R.string.tilt_to_pan),
+                description = stringResource(R.string.tilt_to_pan_desc),
+                checked = tiltEnabled,
+                enabled = sensorsAvailable,
+                onCheckedChange = onTiltEnabledChange
             )
 
             SectionHeader(text = stringResource(R.string.about_section))
@@ -136,24 +150,40 @@ private fun SectionHeader(text: String) {
     )
 }
 
-//switches for sensor features that aren't built yet, greyed out so it's clear they don't work yet
+//a setting with an on/off switch. toggleable makes the whole row tappable, not just the small switch,
+//and tells screen readers it's a switch and whether it's on
 @Composable
-private fun ComingSoonSwitchRow(title: String, description: String) {
+private fun SwitchRow(
+    title: String,
+    description: String,
+    checked: Boolean,
+    enabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
     ListItem(
         headlineContent = { Text(text = title) },
         supportingContent = {
             Column {
                 Text(text = description)
-                Text(
-                    text = stringResource(R.string.coming_next_milestone),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.tertiary
-                )
+                if (!enabled) {
+                    Text(
+                        text = stringResource(R.string.no_accelerometer),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.error
+                    )
+                }
             }
         },
         trailingContent = {
-            Switch(checked = false, onCheckedChange = null, enabled = false)
-        }
+            //onCheckedChange is null because the row above already handles the tap
+            Switch(checked = checked && enabled, onCheckedChange = null, enabled = enabled)
+        },
+        modifier = Modifier.toggleable(
+            value = checked,
+            enabled = enabled,
+            role = Role.Switch,
+            onValueChange = onCheckedChange
+        )
     )
 }
 
