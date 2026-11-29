@@ -7,7 +7,7 @@ import ie.griffith.digitalatlas.data.local.UserAddition
 import kotlinx.coroutines.flow.Flow
 import java.util.Locale
 
-//the create, read, update and delete for the user's own facts and tips, same idea as PinRepository
+//the CRUD for the user's own facts and tips, same idea as PinRepository
 class AdditionRepository(context: Context) {
 
     private val dao = AtlasDatabase.getInstance(context).userAdditionDao()

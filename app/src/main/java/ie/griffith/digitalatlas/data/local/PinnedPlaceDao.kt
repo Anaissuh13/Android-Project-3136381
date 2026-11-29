@@ -8,7 +8,8 @@ import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
-//all the database operations for pinned places, room writes the actual code for these at build time
+//all the database operations for pinned places, room writes the actual code for these at
+// build time
 @Dao
 interface PinnedPlaceDao {
 

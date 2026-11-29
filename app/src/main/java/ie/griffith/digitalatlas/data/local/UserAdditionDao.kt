@@ -7,7 +7,7 @@ import androidx.room.Query
 import androidx.room.Update
 import kotlinx.coroutines.flow.Flow
 
-//database operations for the user's own facts and tips, the screen for these comes next week
+//database operations for the user's own facts and tips
 @Dao
 interface UserAdditionDao {
 

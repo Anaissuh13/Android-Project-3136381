@@ -4,7 +4,7 @@ import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
 
-//one fact or tip the user wrote about a place, used by the "my additions" tab next week.
+//one fact or tip the user wrote about a place, used by the "my additions" tab.
 //linked to a place by placeKey instead of the pin's id, so the user can add notes
 //to a place without having to pin it first
 @Entity(
