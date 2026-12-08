@@ -101,6 +101,8 @@ private val DarkMapFilter = ColorMatrixColorFilter(
 //the search box and the place card stop at this width on wide screens like landscape,
 //so the map still shows around them. narrower than any phone in portrait, so it only matters in landscape
 private val MAX_OVERLAY_WIDTH = 420.dp
+//the thin one-row card in landscape needs a bit more width for its buttons
+private val COMPACT_CARD_WIDTH = 600.dp
 
 @Composable
 fun MapScreen(
@@ -418,8 +420,8 @@ fun MapScreen(
             modifier = Modifier
                 //in landscape the card sits bottom left under the search box, leaving the middle of the map clear
                 .align(if (wide) Alignment.BottomStart else Alignment.BottomCenter)
-                //on wide screens (landscape, tablets) the card stays phone sized instead of covering the map
-                .widthIn(max = MAX_OVERLAY_WIDTH),
+                //in landscape the card is a thin row, wide enough for its buttons but not the whole map
+                .widthIn(max = if (wide) COMPACT_CARD_WIDTH else MAX_OVERLAY_WIDTH),
             enter = slideInVertically { fullHeight -> fullHeight } + fadeIn(),
             exit = slideOutVertically { fullHeight -> fullHeight } + fadeOut()
         ) {
@@ -431,6 +433,8 @@ fun MapScreen(
                 isPinned = shownPlace != null && pins.any {
                     it.latitude == shownPlace.latitude && it.longitude == shownPlace.longitude
                 },
+                //landscape gets the thin one-row card
+                compact = wide,
                 onSeeDetails = onSeeDetails,
                 onPinClick = viewModel::togglePin,
                 onRetry = viewModel::retry,

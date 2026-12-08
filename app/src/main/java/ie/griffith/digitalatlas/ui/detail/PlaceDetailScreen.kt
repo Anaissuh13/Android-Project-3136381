@@ -189,6 +189,7 @@ fun PlaceDetailScreen(
                         viewModel = viewModel,
                         onOpenWikipedia = onOpenWikipedia,
                         onOpenNearby = onOpenNearby,
+                        showPhotoInFacts = false,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -198,13 +199,14 @@ fun PlaceDetailScreen(
                         subtitle = subtitle,
                         latitude = latitude,
                         longitude = longitude,
-                        summary = summary,
+                        summary = null,
                         onOpenInMaps = onOpenInMaps
                     )
                     PlaceTabs(
                         viewModel = viewModel,
                         onOpenWikipedia = onOpenWikipedia,
                         onOpenNearby = onOpenNearby,
+                        showPhotoInFacts = true,
                         modifier = Modifier.weight(1f)
                     )
                 }
@@ -327,6 +329,8 @@ private fun PlaceTabs(
     viewModel: PlaceDetailViewModel,
     onOpenWikipedia: (String) -> Unit,
     onOpenNearby: (NearbyPlace) -> Unit,
+    //true in portrait, where the photo sits in the facts tab instead of the header
+    showPhotoInFacts: Boolean,
     modifier: Modifier = Modifier
 ) {
     val tabs = DetailTab.entries
@@ -356,6 +360,7 @@ private fun PlaceTabs(
             when (tabs[page]) {
                 DetailTab.FACTS -> FactsTab(
                     state = viewModel.factsState,
+                    showPhoto = showPhotoInFacts,
                     onRetry = viewModel::retry,
                     onOpenWikipedia = onOpenWikipedia
                 )

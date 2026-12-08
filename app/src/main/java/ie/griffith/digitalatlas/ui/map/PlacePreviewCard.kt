@@ -44,6 +44,8 @@ fun PlacePreviewCard(
     state: PlaceLookupState,
     //whether the place on the card is already saved, changes the pin button
     isPinned: Boolean,
+    //true in landscape, shows the place as one thin row instead of stacked
+    compact: Boolean,
     onSeeDetails: (Place) -> Unit,
     onPinClick: (Place) -> Unit,
     onRetry: () -> Unit,
@@ -56,30 +58,36 @@ fun PlacePreviewCard(
             .padding(12.dp),
         shape = RoundedCornerShape(24.dp)
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Column(modifier = Modifier.padding(20.dp)) {
-                when (state) {
-                    PlaceLookupState.Loading -> LoadingContent()
-                    is PlaceLookupState.Found -> FoundContent(state.place, isPinned, onSeeDetails, onPinClick)
-                    PlaceLookupState.NothingHere -> MessageContent(
-                        icon = Icons.Outlined.Waves,
-                        title = stringResource(R.string.nothing_here_title),
-                        message = stringResource(R.string.nothing_here_message)
-                    )
-                    PlaceLookupState.Error -> MessageContent(
-                        icon = Icons.Outlined.CloudOff,
-                        title = stringResource(R.string.lookup_error_title),
-                        message = stringResource(R.string.lookup_error_message),
-                        actionLabel = stringResource(R.string.retry),
-                        onAction = onRetry
-                    )
-                    //never actually shown, the card is hidden when nothing is selected
-                    PlaceLookupState.Idle -> Unit
+        //landscape: one thin row (name and region, then the buttons, then close) so the card covers less map.
+        //loading and error messages keep the normal layout since they're short anyway
+        if (compact && state is PlaceLookupState.Found) {
+            CompactFoundContent(state.place, isPinned, onSeeDetails, onPinClick, onClose)
+        } else {
+            Box(modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    when (state) {
+                        PlaceLookupState.Loading -> LoadingContent()
+                        is PlaceLookupState.Found -> FoundContent(state.place, isPinned, onSeeDetails, onPinClick)
+                        PlaceLookupState.NothingHere -> MessageContent(
+                            icon = Icons.Outlined.Waves,
+                            title = stringResource(R.string.nothing_here_title),
+                            message = stringResource(R.string.nothing_here_message)
+                        )
+                        PlaceLookupState.Error -> MessageContent(
+                            icon = Icons.Outlined.CloudOff,
+                            title = stringResource(R.string.lookup_error_title),
+                            message = stringResource(R.string.lookup_error_message),
+                            actionLabel = stringResource(R.string.retry),
+                            onAction = onRetry
+                        )
+                        //never actually shown, the card is hidden when nothing is selected
+                        PlaceLookupState.Idle -> Unit
+                    }
                 }
-            }
-            //close button in the top corner for every state
-            IconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopEnd)) {
-                Icon(imageVector = Icons.Filled.Close, contentDescription = stringResource(R.string.close))
+                //close button in the top corner for every state
+                IconButton(onClick = onClose, modifier = Modifier.align(Alignment.TopEnd)) {
+                    Icon(imageVector = Icons.Filled.Close, contentDescription = stringResource(R.string.close))
+                }
             }
         }
     }
@@ -134,28 +142,7 @@ private fun FoundContent(
         Button(onClick = { onSeeDetails(place) }, modifier = Modifier.weight(1f)) {
             Text(text = stringResource(R.string.see_details))
         }
-        //filled tonal "pinned" when it's saved, outlined "pin" when it isn't, tapping either toggles it
-        if (isPinned) {
-            FilledTonalButton(onClick = { onPinClick(place) }) {
-                Icon(
-                    imageVector = Icons.Filled.PushPin,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(text = stringResource(R.string.pinned))
-            }
-        } else {
-            OutlinedButton(onClick = { onPinClick(place) }) {
-                Icon(
-                    imageVector = Icons.Outlined.PushPin,
-                    contentDescription = null,
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
-                Text(text = stringResource(R.string.pin))
-            }
-        }
+        PinButton(isPinned = isPinned, onClick = { onPinClick(place) })
     }
 }
 
@@ -188,5 +175,77 @@ private fun MessageContent(
     if (actionLabel != null) {
         Spacer(modifier = Modifier.height(12.dp))
         OutlinedButton(onClick = onAction) { Text(text = actionLabel) }
+    }
+}
+
+
+//the landscape card: name and region on the left, then see details, pin and close all in one row
+@Composable
+private fun CompactFoundContent(
+    place: Place,
+    isPinned: Boolean,
+    onSeeDetails: (Place) -> Unit,
+    onPinClick: (Place) -> Unit,
+    onClose: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        //weight(1f) lets the text take the space the buttons leave, long names end with "..."
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = place.name,
+                style = MaterialTheme.typography.titleMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (place.subtitle.isNotBlank()) {
+                Text(
+                    text = place.subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+        Button(onClick = { onSeeDetails(place) }) {
+            Text(text = stringResource(R.string.see_details))
+        }
+        PinButton(isPinned = isPinned, onClick = { onPinClick(place) })
+        IconButton(onClick = onClose) {
+            Icon(imageVector = Icons.Filled.Close, contentDescription = stringResource(R.string.close))
+        }
+    }
+}
+
+//filled tonal "pinned" when it's saved, outlined "pin" when it isn't, tapping either toggles it.
+//shared by the normal card and the landscape card
+@Composable
+private fun PinButton(isPinned: Boolean, onClick: () -> Unit) {
+    if (isPinned) {
+        FilledTonalButton(onClick = onClick) {
+            Icon(
+                imageVector = Icons.Filled.PushPin,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(text = stringResource(R.string.pinned))
+        }
+    } else {
+        OutlinedButton(onClick = onClick) {
+            Icon(
+                imageVector = Icons.Outlined.PushPin,
+                contentDescription = null,
+                modifier = Modifier.size(18.dp)
+            )
+            Spacer(modifier = Modifier.width(6.dp))
+            Text(text = stringResource(R.string.pin))
+        }
     }
 }
