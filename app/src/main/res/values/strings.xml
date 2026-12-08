@@ -135,4 +135,8 @@
     <!--map zoom buttons-->
     <string name="zoom_in_cd">Zoom in</string>
     <string name="zoom_out_cd">Zoom out</string>
+
+    <!--side rail in landscape-->
+    <string name="hide_menu_cd">Hide menu</string>
+    <string name="show_menu_cd">Show menu</string>
 </resources>

@@ -55,6 +55,7 @@ dependencies {
     implementation(libs.coil.compose)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.core.splashscreen)
     //ksp instead of implementation, the compiler only runs while building and isn't put in the app
     ksp(libs.androidx.room.compiler)
     testImplementation(libs.junit)

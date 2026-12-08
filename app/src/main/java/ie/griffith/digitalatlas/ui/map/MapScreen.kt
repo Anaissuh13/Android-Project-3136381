@@ -39,7 +39,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
-import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.Alignment
 import ie.griffith.digitalatlas.data.model.Place
 import android.graphics.ColorMatrixColorFilter
@@ -49,28 +48,19 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MyLocation
-import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.compose.ui.platform.LocalResources
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ie.griffith.digitalatlas.ui.theme.CoralTertiaryLight
 import android.net.Uri
 import android.provider.Settings
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.Casino
-import androidx.compose.material.icons.filled.Remove
-import androidx.compose.material3.Icon
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.LocalHapticFeedback
 import ie.griffith.digitalatlas.R
 import ie.griffith.digitalatlas.data.SettingsRepository
@@ -79,7 +69,7 @@ import ie.griffith.digitalatlas.sensors.ShakeDetector
 import ie.griffith.digitalatlas.sensors.TiltPanner
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.unit.Dp
 
 
 //starting position, centred on ireland
@@ -108,14 +98,17 @@ private val DarkMapFilter = ColorMatrixColorFilter(
     )
 )
 
-//the search box and the place card stop growing past this on wide screens like landscape
-private val MAX_OVERLAY_WIDTH = 560.dp
+//the search box and the place card stop at this width on wide screens like landscape,
+//so the map still shows around them. narrower than any phone in portrait, so it only matters in landscape
+private val MAX_OVERLAY_WIDTH = 420.dp
 
 @Composable
 fun MapScreen(
     modifier: Modifier = Modifier,
     //"see details" on the card, MainActivity opens PlaceDetailActivity from this
     onSeeDetails: (Place) -> Unit = {},
+    //extra space on the left of the search box for the "show menu" button, when the rail is hidden in landscape
+    searchStartInset: Dp = 0.dp,
     viewModel: MapViewModel = viewModel()
 ) {
     val context = LocalContext.current
@@ -326,12 +319,17 @@ fun MapScreen(
         }
     }
 
-    //box so the preview card can sit on top of the map
-    Box(modifier = modifier.fillMaxSize()) {
+    //BoxWithConstraints instead of Box so the buttons can be placed differently in landscape
+    BoxWithConstraints(modifier = modifier.fillMaxSize()) {
+        val wide = maxWidth > maxHeight
         //wrapping osmdroid in AndroidView as it is a classic Android View, therefore sitting it inside Compose
         AndroidView(
             factory = { mapView },
-            modifier = Modifier.fillMaxSize(),
+            //clipToBounds stops the map drawing outside its own box. without it the map
+            //was drawn over the side rail in landscape
+            modifier = Modifier
+                .fillMaxSize()
+                .clipToBounds(),
             //update runs again whenever the theme or the selected point changes
             update = { map ->
                 //darkening the tiles in dark mode so the map isn't bright white
@@ -384,58 +382,8 @@ fun MapScreen(
             }
         )
 
-        //"my location" button in the top right corner, away from the zoom buttons and the card.
-        //only asks for permission the first time, after that it goes straight to finding the user
-        SmallFloatingActionButton(
-            onClick = {
-                if (hasLocationPermission(context)) viewModel.locateUser()
-                else permissionLauncher.launch(LOCATION_PERMISSIONS)
-            },
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(16.dp)
-        ) {
-            if (viewModel.isLocating) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-            } else {
-                Icon(
-                    imageVector = Icons.Filled.MyLocation,
-                    contentDescription = stringResource(R.string.my_location_cd)
-                )
-            }
-        }
-
-        //dice button under the location button, does the same as shaking.
-        //useful on the emulator, and for anyone who can't or doesn't want to shake their phone
-        SmallFloatingActionButton(
-            onClick = { viewModel.discoverRandomPlace() },
-            modifier = Modifier
-                .align(Alignment.TopEnd)
-                .padding(top = 72.dp, end = 16.dp)
-        ) {
-            Icon(
-                imageVector = Icons.Filled.Casino,
-                contentDescription = stringResource(R.string.discover_cd)
-            )
-        }
-
-        //material zoom buttons on the left edge, matching the location and dice buttons.
-        //they replace osmdroid's built in square ones, which looked out of place next to the rest of the app
-        Column(
-            modifier = Modifier
-                .align(Alignment.CenterStart)
-                .padding(start = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            SmallFloatingActionButton(onClick = { mapView.controller.zoomIn() }) {
-                Icon(imageVector = Icons.Filled.Add, contentDescription = stringResource(R.string.zoom_in_cd))
-            }
-            SmallFloatingActionButton(onClick = { mapView.controller.zoomOut() }) {
-                Icon(imageVector = Icons.Filled.Remove, contentDescription = stringResource(R.string.zoom_out_cd))
-            }
-        }
-
-        //search box across the top, leaving room on the right for the location and dice buttons
+        //search box across the top, leaving room on the right for the column of map buttons.
+        //searchStartInset makes room on the left for the "show menu" button when the side rail is hidden
         MapSearchBar(
             query = viewModel.searchQuery,
             state = viewModel.searchState,
@@ -444,17 +392,35 @@ fun MapScreen(
             onClear = viewModel::clearSearch,
             modifier = Modifier
                 .align(Alignment.TopStart)
-                .padding(start = 16.dp, top = 12.dp, end = 72.dp)
+                .padding(start = 16.dp + searchStartInset, top = 12.dp, end = 72.dp)
                 .widthIn(max = MAX_OVERLAY_WIDTH)
+        )
+
+        //all the map buttons in one column on the right, starting beside the search box
+        MapControls(
+            isLocating = viewModel.isLocating,
+            //only asks for permission the first time, after that it goes straight to finding the user
+            onMyLocation = {
+                if (hasLocationPermission(context)) viewModel.locateUser()
+                else permissionLauncher.launch(LOCATION_PERMISSIONS)
+            },
+            onDiscover = viewModel::discoverRandomPlace,
+            onZoomIn = { mapView.controller.zoomIn() },
+            onZoomOut = { mapView.controller.zoomOut() },
+            modifier = Modifier
+                .align(Alignment.TopEnd)
+                .padding(top = 20.dp, end = 16.dp)
         )
 
         //card slides up from the bottom when a place is selected and back down when it's closed
         AnimatedVisibility(
             visible = selectedPoint != null,
             modifier = Modifier
-                .align(Alignment.BottomCenter)
+                //in landscape the card sits bottom left under the search box, leaving the middle of the map clear
+                .align(if (wide) Alignment.BottomStart else Alignment.BottomCenter)
                 //on wide screens (landscape, tablets) the card stays phone sized instead of covering the map
-                .widthIn(max = MAX_OVERLAY_WIDTH),            enter = slideInVertically { fullHeight -> fullHeight } + fadeIn(),
+                .widthIn(max = MAX_OVERLAY_WIDTH),
+            enter = slideInVertically { fullHeight -> fullHeight } + fadeIn(),
             exit = slideOutVertically { fullHeight -> fullHeight } + fadeOut()
         ) {
             //the place on the card, null while it's loading or there's nothing there

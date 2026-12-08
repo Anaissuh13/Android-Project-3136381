@@ -12,10 +12,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Delete
@@ -33,7 +31,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -50,8 +47,10 @@ import ie.griffith.digitalatlas.R
 import ie.griffith.digitalatlas.data.local.AdditionType
 import ie.griffith.digitalatlas.data.local.UserAddition
 import ie.griffith.digitalatlas.ui.components.EmptyState
+import ie.griffith.digitalatlas.ui.components.TagLabel
 import java.text.DateFormat
 import java.util.Date
+
 
 //long enough for a short heading, short enough to fit on one line of the card
 private const val MAX_TITLE_LENGTH = 60
@@ -207,24 +206,16 @@ private fun AdditionItem(
     }
 }
 
-//small coloured label so facts and tips can be told apart at a glance
+//outlined label so facts (teal) and tips (coral) can be told apart at a glance
 @Composable
 private fun TypeLabel(type: AdditionType) {
-    val tip = type == AdditionType.TIP
-    Surface(
-        shape = RoundedCornerShape(50),
-        color = if (tip) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.primaryContainer,
-        contentColor = if (tip) MaterialTheme.colorScheme.onTertiaryContainer else MaterialTheme.colorScheme.onPrimaryContainer
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(imageVector = type.icon(), contentDescription = null, modifier = Modifier.size(14.dp))
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(text = stringResource(type.labelRes()), style = MaterialTheme.typography.labelMedium)
-        }
-    }
+    TagLabel(
+        text = stringResource(type.labelRes()),
+        color = if (type == AdditionType.TIP) MaterialTheme.colorScheme.tertiary else MaterialTheme.colorScheme.primary,
+        onColor = MaterialTheme.colorScheme.onPrimary,
+        filled = false,
+        icon = type.icon()
+    )
 }
 
 //one dialog for both adding and editing. existing is null when adding a new one

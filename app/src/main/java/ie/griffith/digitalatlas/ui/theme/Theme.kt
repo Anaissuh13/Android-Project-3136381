@@ -13,24 +13,37 @@ import androidx.core.view.WindowCompat
 //the three options the user will pick from in settings
 enum class ThemeMode { LIGHT, DARK, SYSTEM }
 
+//every material colour role is set here, so nothing falls back to material's default purple
 private val LightColorScheme = lightColorScheme(
     primary = TealPrimaryLight,
     onPrimary = OnTealPrimaryLight,
     primaryContainer = TealContainerLight,
     onPrimaryContainer = OnTealContainerLight,
-    secondary = SandSecondaryLight,
-    onSecondary = OnSandSecondaryLight,
-    secondaryContainer = SandContainerLight,
-    onSecondaryContainer = OnSandContainerLight,
+    inversePrimary = TealPrimaryDark,
+    secondary = SlateSecondaryLight,
+    onSecondary = OnSlateSecondaryLight,
+    secondaryContainer = SlateContainerLight,
+    onSecondaryContainer = OnSlateContainerLight,
     tertiary = CoralTertiaryLight,
     onTertiary = OnCoralTertiaryLight,
+    tertiaryContainer = CoralContainerLight,
+    onTertiaryContainer = OnCoralContainerLight,
     background = BackgroundLight,
     onBackground = OnBackgroundLight,
     surface = BackgroundLight,
     onSurface = OnBackgroundLight,
     surfaceVariant = SurfaceVariantLight,
     onSurfaceVariant = OnSurfaceVariantLight,
-    outline = OutlineLight
+    surfaceTint = TealPrimaryLight,
+    surfaceContainerLowest = SurfaceLowestLight,
+    surfaceContainerLow = SurfaceLowLight,
+    surfaceContainer = SurfaceContainerLight,
+    surfaceContainerHigh = SurfaceHighLight,
+    surfaceContainerHighest = SurfaceHighestLight,
+    inverseSurface = SurfaceHighestDark,
+    inverseOnSurface = OnBackgroundDark,
+    outline = OutlineLight,
+    outlineVariant = OutlineVariantLight
 )
 
 private val DarkColorScheme = darkColorScheme(
@@ -38,19 +51,31 @@ private val DarkColorScheme = darkColorScheme(
     onPrimary = OnTealPrimaryDark,
     primaryContainer = TealContainerDark,
     onPrimaryContainer = OnTealContainerDark,
-    secondary = SandSecondaryDark,
-    onSecondary = OnSandSecondaryDark,
-    secondaryContainer = SandContainerDark,
-    onSecondaryContainer = OnSandContainerDark,
+    inversePrimary = TealPrimaryLight,
+    secondary = SlateSecondaryDark,
+    onSecondary = OnSlateSecondaryDark,
+    secondaryContainer = SlateContainerDark,
+    onSecondaryContainer = OnSlateContainerDark,
     tertiary = CoralTertiaryDark,
     onTertiary = OnCoralTertiaryDark,
+    tertiaryContainer = CoralContainerDark,
+    onTertiaryContainer = OnCoralContainerDark,
     background = BackgroundDark,
     onBackground = OnBackgroundDark,
     surface = BackgroundDark,
     onSurface = OnBackgroundDark,
     surfaceVariant = SurfaceVariantDark,
     onSurfaceVariant = OnSurfaceVariantDark,
-    outline = OutlineDark
+    surfaceTint = TealPrimaryDark,
+    surfaceContainerLowest = SurfaceLowestDark,
+    surfaceContainerLow = SurfaceLowDark,
+    surfaceContainer = SurfaceContainerDark,
+    surfaceContainerHigh = SurfaceHighDark,
+    surfaceContainerHighest = SurfaceHighestDark,
+    inverseSurface = SurfaceHighestLight,
+    inverseOnSurface = OnBackgroundLight,
+    outline = OutlineDark,
+    outlineVariant = OutlineVariantDark
 )
 
 @Composable

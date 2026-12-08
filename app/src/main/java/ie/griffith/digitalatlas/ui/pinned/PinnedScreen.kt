@@ -17,6 +17,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -24,11 +25,14 @@ import ie.griffith.digitalatlas.R
 import ie.griffith.digitalatlas.data.local.PinnedPlace
 import ie.griffith.digitalatlas.ui.components.EmptyState
 
+
 //the pinned places tab: the read, update and delete parts of CRUD for the pinned_places table
 @Composable
 fun PinnedScreen(
     //MainScreen switches to the map tab and flies to the pin
     onPinClick: (PinnedPlace) -> Unit,
+    //extra space above the list, used in landscape when the side rail is hidden
+    topInset: Dp = 0.dp,
     viewModel: PinnedViewModel = viewModel()
 ) {
     val pins by viewModel.pins.collectAsStateWithLifecycle()
@@ -50,7 +54,7 @@ fun PinnedScreen(
         //LazyColumn only builds the rows that are on screen, so a long list stays smooth
         else -> LazyColumn(
             modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(16.dp),
+            contentPadding = PaddingValues(start = 16.dp, top = 16.dp + topInset, end = 16.dp, bottom = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             //key lets compose follow each row by its id, so removing one animates instead of redrawing them all

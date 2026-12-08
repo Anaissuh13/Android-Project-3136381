@@ -1,6 +1,9 @@
 package ie.griffith.digitalatlas.ui.detail
 
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -15,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -42,16 +46,28 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import coil.compose.AsyncImage
 import ie.griffith.digitalatlas.R
 import ie.griffith.digitalatlas.data.model.NearbyPlace
 import ie.griffith.digitalatlas.data.model.Place
+import ie.griffith.digitalatlas.data.model.WikiSummary
+import ie.griffith.digitalatlas.network.AtlasImageLoader
 import kotlinx.coroutines.launch
 import java.util.Locale
 import kotlin.math.abs
+import androidx.compose.ui.graphics.Color
+
+
+//height of the wikipedia photo banner at the top of the page
+private val PHOTO_HEIGHT = 160.dp
 
 //the three tabs from the proposal
 private enum class DetailTab(@StringRes val labelRes: Int) {
@@ -102,6 +118,8 @@ fun PlaceDetailScreen(
         )
     }
     val isPinned = viewModel.pin != null
+    //the wikipedia summary once it has loaded, the header uses its photo
+    val summary = (viewModel.factsState as? FactsState.Loaded)?.summary
 
     Scaffold(
         topBar = {
@@ -158,6 +176,7 @@ fun PlaceDetailScreen(
                         subtitle = subtitle,
                         latitude = latitude,
                         longitude = longitude,
+                        summary = summary,
                         onOpenInMaps = onOpenInMaps,
                         //scrollable in case the subtitle is long and the phone is short
                         modifier = Modifier
@@ -179,6 +198,7 @@ fun PlaceDetailScreen(
                         subtitle = subtitle,
                         latitude = latitude,
                         longitude = longitude,
+                        summary = summary,
                         onOpenInMaps = onOpenInMaps
                     )
                     PlaceTabs(
@@ -193,32 +213,38 @@ fun PlaceDetailScreen(
     }
 }
 
-//region, coordinates and the "open in maps" button
+//the top of the page: the wikipedia photo as a banner with the region written over it, then "open in maps".
+//when there's no photo (still loading, or the place has no article) the region is just plain text
 @Composable
 private fun PlaceHeader(
     subtitle: String,
     latitude: Double,
     longitude: Double,
+    //the wikipedia summary once it has loaded, its photo is used for the banner
+    summary: WikiSummary?,
     onOpenInMaps: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-        if (subtitle.isNotBlank()) {
-            Text(text = subtitle, style = MaterialTheme.typography.titleMedium)
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                imageVector = Icons.Outlined.Place,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(16.dp)
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-                text = formatCoordinates(latitude, longitude),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+        //AnimatedContent fades from the plain text to the photo banner once the photo is ready,
+        //instead of the header suddenly jumping in size
+        AnimatedContent(targetState = summary?.thumbnailUrl, label = "header photo") { photoUrl ->
+            if (photoUrl != null) {
+                PhotoBanner(
+                    photoUrl = photoUrl,
+                    title = summary?.title.orEmpty(),
+                    subtitle = subtitle,
+                    latitude = latitude,
+                    longitude = longitude
+                )
+            } else {
+                Column {
+                    if (subtitle.isNotBlank()) {
+                        Text(text = subtitle, style = MaterialTheme.typography.titleMedium)
+                    }
+                    CoordinatesRow(latitude, longitude, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
         }
         Spacer(modifier = Modifier.height(8.dp))
         //tonal button so it stands out without being as loud as a full button
@@ -231,6 +257,67 @@ private fun PlaceHeader(
             Spacer(modifier = Modifier.width(6.dp))
             Text(text = stringResource(R.string.open_in_maps))
         }
+    }
+}
+
+//wikipedia photo with the region and coordinates written over the bottom of it
+@Composable
+private fun PhotoBanner(photoUrl: String, title: String, subtitle: String, latitude: Double, longitude: Double) {
+    val context = LocalContext.current
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(PHOTO_HEIGHT)
+            .clip(RoundedCornerShape(16.dp))
+            //grey box shows while the photo is still loading
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        //coil loads the photo off the main thread and caches it
+        AsyncImage(
+            model = photoUrl,
+            contentDescription = stringResource(R.string.place_photo, title),
+            imageLoader = AtlasImageLoader.get(context),
+            //crop fills the box without stretching the photo
+            contentScale = ContentScale.Crop,
+            modifier = Modifier.fillMaxSize()
+        )
+        //dark fade over the bottom of the photo, so the white text is readable whatever the photo looks like
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    Brush.verticalGradient(
+                        0f to Color.Transparent,
+                        0.4f to Color.Transparent,
+                        1f to Color.Black.copy(alpha = 0.75f)
+                    )
+                )
+        )
+        Column(
+            modifier = Modifier
+                .align(Alignment.BottomStart)
+                .padding(12.dp)
+        ) {
+            if (subtitle.isNotBlank()) {
+                Text(text = subtitle, style = MaterialTheme.typography.titleMedium, color = Color.White)
+            }
+            CoordinatesRow(latitude, longitude, color = Color.White.copy(alpha = 0.85f))
+        }
+    }
+}
+
+//the pin icon and the coordinates, used on the photo and on the plain header
+@Composable
+private fun CoordinatesRow(latitude: Double, longitude: Double, color: Color) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(
+            imageVector = Icons.Outlined.Place,
+            contentDescription = null,
+            tint = color,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(modifier = Modifier.width(4.dp))
+        Text(text = formatCoordinates(latitude, longitude), style = MaterialTheme.typography.bodySmall, color = color)
     }
 }
 

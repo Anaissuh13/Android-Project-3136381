@@ -2,4 +2,12 @@
 <resources>
 
     <style name="Theme.DigitalAtlas" parent="android:Theme.Material.Light.NoActionBar" />
+
+    <!--splash screen shown while the app starts: the app icon on teal, then it switches to the normal theme.
+        uses the androidx splashscreen library so it looks the same from android 7 up to the newest versions-->
+    <style name="Theme.DigitalAtlas.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#FF00696E</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.DigitalAtlas</item>
+    </style>
 </resources>

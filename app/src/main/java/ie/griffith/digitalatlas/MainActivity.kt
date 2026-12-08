@@ -9,11 +9,14 @@ import org.osmdroid.config.Configuration
 import java.io.File
 import ie.griffith.digitalatlas.ui.detail.PlaceDetailActivity
 import android.content.Intent
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import ie.griffith.digitalatlas.ui.settings.SettingsActivity
 import ie.griffith.digitalatlas.ui.theme.DigitalAtlasAppTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        //shows the splash screen (app icon on teal) until the first frame is ready, must be called before super
+        installSplashScreen()
         super.onCreate(savedInstanceState)
         //drawing behind the status and navigation bars, scaffold handles the padding
         enableEdgeToEdge()
