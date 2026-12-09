@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import ie.griffith.digitalatlas.data.CacheRepository
 import ie.griffith.digitalatlas.data.PinRepository
 import ie.griffith.digitalatlas.data.DISCOVER_CITIES
 import ie.griffith.digitalatlas.data.DiscoverCity
@@ -25,6 +26,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import org.osmdroid.util.GeoPoint
 
+
 //every state the preview card can be in, using a sealed interface so the
 //card's when() has to handle all of them
 sealed interface PlaceLookupState {
@@ -39,11 +41,16 @@ sealed interface PlaceLookupState {
 class MapViewModel(application: Application) : AndroidViewModel(application) {
 
     private val pinRepository = PinRepository(application)
+    private val cacheRepository = CacheRepository(application)
 
     //every pinned place, so the map can draw a marker for each one.
     //stateIn turns room's flow into a value the screen can read straight away,
     //WhileSubscribed stops listening to the database 5 seconds after the map screen goes away
     val pins: StateFlow<List<PinnedPlace>> = pinRepository.allPins
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    //the last few places opened, shown when the search box is clicked, they work offline
+    val recentPlaces: StateFlow<List<Place>> = cacheRepository.recentPlaces
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     //where the pin is, null when nothing is selected

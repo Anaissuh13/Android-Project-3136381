@@ -139,4 +139,16 @@
     <!--side rail in landscape-->
     <string name="hide_menu_cd">Hide menu</string>
     <string name="show_menu_cd">Show menu</string>
+
+    <!--place cache (database version 2)-->
+    <string name="recently_viewed">Recently viewed</string>
+    <string name="storage_section">Storage</string>
+    <string name="clear_cache_title">Clear cached places</string>
+    <plurals name="cached_places_count">
+        <item quantity="one">%1$d place saved for offline use. Pins and additions are kept.</item>
+        <item quantity="other">%1$d places saved for offline use. Pins and additions are kept.</item>
+    </plurals>
+    <string name="clear">Clear</string>
+    <string name="clear_cache_dialog_title">Clear cached places?</string>
+    <string name="clear_cache_dialog_message">Recently viewed places and their saved facts will be removed. Your pins and additions stay.</string>
 </resources>

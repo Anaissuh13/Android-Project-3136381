@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import ie.griffith.digitalatlas.data.CacheRepository
 import ie.griffith.digitalatlas.data.SettingsRepository
 import ie.griffith.digitalatlas.sensors.hasAccelerometer
 import ie.griffith.digitalatlas.ui.theme.DigitalAtlasTheme
@@ -29,6 +30,9 @@ class SettingsActivity : ComponentActivity() {
             val tiltEnabled by repository.tiltEnabled.collectAsStateWithLifecycle(initialValue = false)
             //checked once, a phone doesn't gain or lose sensors while the app is open
             val sensorsAvailable = remember { hasAccelerometer(applicationContext) }
+            //the place cache, so settings can show how big it is and clear it
+            val cacheRepository = remember { CacheRepository(applicationContext) }
+            val cachedCount by cacheRepository.cachedCount.collectAsStateWithLifecycle(initialValue = 0)
             //scope for saving, since writing to datastore is a suspend function
             val scope = rememberCoroutineScope()
 
@@ -42,6 +46,8 @@ class SettingsActivity : ComponentActivity() {
                     tiltEnabled = tiltEnabled,
                     onTiltEnabledChange = { on -> scope.launch { repository.setTiltEnabled(on) } },
                     sensorsAvailable = sensorsAvailable,
+                    cachedCount = cachedCount,
+                    onClearCache = { scope.launch { cacheRepository.clear() } },
                     onBack = { finish() }
                 )
             }

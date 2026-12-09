@@ -8,16 +8,19 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import ie.griffith.digitalatlas.data.AdditionRepository
+import ie.griffith.digitalatlas.data.CacheRepository
 import ie.griffith.digitalatlas.data.PinRepository
 import ie.griffith.digitalatlas.data.local.AdditionType
 import ie.griffith.digitalatlas.data.local.PinnedPlace
 import ie.griffith.digitalatlas.data.local.UserAddition
+import ie.griffith.digitalatlas.data.local.toSummary
 import ie.griffith.digitalatlas.data.model.Place
 import ie.griffith.digitalatlas.data.model.WikiSummary
 import ie.griffith.digitalatlas.network.WikipediaClient
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+
 
 //what the facts tab can be showing
 sealed interface FactsState {
@@ -33,6 +36,8 @@ class PlaceDetailViewModel(application: Application) : AndroidViewModel(applicat
 
     private val pinRepository = PinRepository(application)
     private val additionRepository = AdditionRepository(application)
+    //the saved copies of recently opened places (database version 2)
+    private val cacheRepository = CacheRepository(application)
 
     var factsState by mutableStateOf<FactsState>(FactsState.Loading)
         private set
@@ -51,6 +56,7 @@ class PlaceDetailViewModel(application: Application) : AndroidViewModel(applicat
         private set
 
     private var loadedTitle: String? = null
+    private var loadedPlace: Place? = null
     private var pinWatchJob: Job? = null
     private var additionsWatchJob: Job? = null
     private var latitude = 0.0
@@ -58,11 +64,13 @@ class PlaceDetailViewModel(application: Application) : AndroidViewModel(applicat
     private var nearbyRequested = false
     private var excludedTitle: String? = null
 
-    //called when the screen opens, skips it if this article is already loaded,
-    //e.g. after rotating the phone, so it doesn't download it again
-    fun loadFacts(title: String) {
+    //called when the screen opens, skips it if this article is already loaded, e.g. after rotating the phone,
+    // so it doesn't download it again. the place is kept so it can be saved in the place cache along with
+    // its facts
+    fun loadFacts(title: String, place: Place) {
         if (title == loadedTitle) return
         loadedTitle = title
+        loadedPlace = place
         fetch(title)
     }
 
@@ -141,17 +149,26 @@ class PlaceDetailViewModel(application: Application) : AndroidViewModel(applicat
         viewModelScope.launch { additionRepository.delete(addition) }
     }
 
+    //shows the saved copy straight away if this place was opened before (so it works offline),
+    //then asks wikipedia for a fresh copy and saves that for next time
     private fun fetch(title: String) {
-        factsState = FactsState.Loading
+        val place = loadedPlace ?: return
         viewModelScope.launch {
-            factsState = try {
+            val cached = cacheRepository.find(title)
+            factsState = when {
+                cached == null -> FactsState.Loading
+                else -> cached.toSummary()?.let { FactsState.Loaded(it) } ?: FactsState.NotFound
+            }
+            try {
                 val summary = WikipediaClient.getSummary(title)
-                if (summary == null) FactsState.NotFound else FactsState.Loaded(summary)
+                factsState = if (summary == null) FactsState.NotFound else FactsState.Loaded(summary)
+                cacheRepository.save(title, place, summary)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 Log.e("DigitalAtlas", "Wikipedia lookup failed for $title", e)
-                FactsState.Error
+                //offline: keeping the saved copy on screen if there is one, otherwise showing the error
+                if (cached == null) factsState = FactsState.Error
             }
         }
     }

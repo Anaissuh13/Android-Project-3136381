@@ -98,14 +98,8 @@ fun PlaceDetailScreen(
     onOpenNearby: (NearbyPlace) -> Unit,
     viewModel: PlaceDetailViewModel = viewModel()
 ) {
-    //loading the facts and the nearby places once when the screen opens (falling back to the place name
-    //if osm had no article), and watching the database so the pin button and my additions stay up to date
-    LaunchedEffect(Unit) {
-        viewModel.loadFacts(wikiTitle ?: name)
-        viewModel.watchPlace(latitude, longitude)
-        viewModel.loadNearby(latitude, longitude, wikiTitle ?: name)
-    }
     //the place as one object, so it can be saved when the pin button is pressed
+    //and cached with its facts
     val place = remember {
         Place(
             name = name,
@@ -116,6 +110,13 @@ fun PlaceDetailScreen(
             population = null,
             wikipediaTitle = wikiTitle
         )
+    }
+    //loading the facts and the nearby places once when the screen opens (falling back to the place name
+    //if osm had no article), and watching the database so the pin button and my additions stay up to date
+    LaunchedEffect(Unit) {
+        viewModel.loadFacts(wikiTitle ?: name, place)
+        viewModel.watchPlace(latitude, longitude)
+        viewModel.loadNearby(latitude, longitude, wikiTitle ?: name)
     }
     val isPinned = viewModel.pin != null
     //the wikipedia summary once it has loaded, the header uses its photo

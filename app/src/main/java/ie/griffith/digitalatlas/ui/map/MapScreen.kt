@@ -132,6 +132,8 @@ fun MapScreen(
     val selectedPoint = viewModel.selectedPoint
     //every saved pin from the database, the markers get redrawn whenever this list changes
     val pins by viewModel.pins.collectAsStateWithLifecycle()
+    //recently opened places for the search box
+    val recentPlaces by viewModel.recentPlaces.collectAsStateWithLifecycle()
     //teal for saved pins so they look different from the coral pin of the place being looked at
     val savedPinColor = MaterialTheme.colorScheme.primary.toArgb()
 
@@ -389,6 +391,7 @@ fun MapScreen(
         MapSearchBar(
             query = viewModel.searchQuery,
             state = viewModel.searchState,
+            recentPlaces = recentPlaces,
             onQueryChange = viewModel::onSearchQueryChange,
             onResultClick = viewModel::onSearchResultClick,
             onClear = viewModel::clearSearch,

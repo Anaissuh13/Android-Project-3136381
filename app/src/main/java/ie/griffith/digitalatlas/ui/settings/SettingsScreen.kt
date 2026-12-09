@@ -20,16 +20,22 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import ie.griffith.digitalatlas.R
 import ie.griffith.digitalatlas.ui.theme.ThemeMode
-
+import androidx.compose.material3.AlertDialog
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
@@ -41,6 +47,9 @@ fun SettingsScreen(
     onTiltEnabledChange: (Boolean) -> Unit,
     //false on phones without an accelerometer, both sensor switches are greyed out then
     sensorsAvailable: Boolean,
+    //how many places are saved in the place cache, and clearing it
+    cachedCount: Int,
+    onClearCache: () -> Unit,
     onBack: () -> Unit
 ) {
     Scaffold(
@@ -95,6 +104,10 @@ fun SettingsScreen(
                 enabled = sensorsAvailable,
                 onCheckedChange = onTiltEnabledChange
             )
+
+            // storage, so the user can delete the place cache (their pins and additions are kept)
+            SectionHeader(text = stringResource(R.string.storage_section))
+            ClearCacheRow(cachedCount = cachedCount, onClearCache = onClearCache)
 
             SectionHeader(text = stringResource(R.string.about_section))
             AboutRow(
@@ -193,4 +206,45 @@ private fun AboutRow(title: String, description: String) {
         headlineContent = { Text(text = title) },
         supportingContent = { Text(text = description) }
     )
+}
+
+
+//shows how many places are cached and a clear button, which asks first
+@Composable
+private fun ClearCacheRow(cachedCount: Int, onClearCache: () -> Unit) {
+    //rememberSaveable so the dialog stays open after rotating
+    var showDialog by rememberSaveable { mutableStateOf(false) }
+    ListItem(
+        headlineContent = { Text(text = stringResource(R.string.clear_cache_title)) },
+        supportingContent = {
+            //plurals picks "1 place" or "5 places" (and the right form in other languages)
+            Text(text = pluralStringResource(R.plurals.cached_places_count, cachedCount, cachedCount))
+        },
+        trailingContent = {
+            //greyed out when there's nothing to clear
+            TextButton(onClick = { showDialog = true }, enabled = cachedCount > 0) {
+                Text(text = stringResource(R.string.clear))
+            }
+        }
+    )
+    if (showDialog) {
+        AlertDialog(
+            onDismissRequest = { showDialog = false },
+            title = { Text(text = stringResource(R.string.clear_cache_dialog_title)) },
+            text = { Text(text = stringResource(R.string.clear_cache_dialog_message)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    onClearCache()
+                    showDialog = false
+                }) {
+                    Text(text = stringResource(R.string.clear))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDialog = false }) {
+                    Text(text = stringResource(R.string.cancel))
+                }
+            }
+        )
+    }
 }
