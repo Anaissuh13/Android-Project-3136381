@@ -9,7 +9,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.Column
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.MenuOpen
 import androidx.compose.material.icons.filled.Map
@@ -56,12 +58,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import ie.griffith.digitalatlas.R
 import ie.griffith.digitalatlas.data.model.Place
+import ie.griffith.digitalatlas.network.rememberIsOnline
+import ie.griffith.digitalatlas.ui.components.OfflineBanner
 import ie.griffith.digitalatlas.ui.map.MapScreen
 import ie.griffith.digitalatlas.ui.map.MapViewModel
 import ie.griffith.digitalatlas.ui.map.mapButtonColor
 import ie.griffith.digitalatlas.ui.map.mapButtonIconColor
 import ie.griffith.digitalatlas.ui.pinned.PinnedScreen
-
 
 //keeping both tabs in one enum so the bottom bar, the side rail and the navhost read from the same list
 //filled icon when selected and outlined when not, so the current tab is obvious
@@ -95,8 +98,9 @@ fun MainScreen(
     val mapViewModel: MapViewModel = viewModel()
     //counting how many pins there are, for the badge on the pinned tab
     val pinCount = mapViewModel.pins.collectAsStateWithLifecycle().value.size
-
-    //Milestone 3: in landscape there's no top bar and no bottom bar, the tabs and settings move into
+    //shows the offline banner while there's no connection
+    val isOnline = rememberIsOnline()
+    //in landscape there's no top bar and no bottom bar, the tabs and settings move into
     //a side rail on the left that can be hidden, so the map gets as much of the screen as possible
     val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     //rememberSaveable so the rail stays hidden or shown after rotating the phone
@@ -136,25 +140,32 @@ fun MainScreen(
                 )
             }
         },
-        //portrait only, landscape uses the rail
+        //portrait only, landscape uses the rail.
+        //the offline banner sits just above the tabs (or on its own at the bottom in landscape)
         bottomBar = {
-            if (!landscape) {
-                NavigationBar {
-                    AtlasTab.entries.forEach { tab ->
-                        val selected = currentRoute == tab.route
-                        NavigationBarItem(
-                            selected = selected,
-                            onClick = { openTab(tab) },
-                            //label is already shown under the icon so the icon doesn't need its own description
-                            icon = { TabIcon(tab = tab, selected = selected, pinCount = pinCount) },
-                            label = { Text(stringResource(tab.labelRes)) },
-                            //strong teal pill with a white icon for the open tab, so it's obvious which tab you're on
-                            colors = NavigationBarItemDefaults.colors(
-                                indicatorColor = MaterialTheme.colorScheme.primary,
-                                selectedIconColor = MaterialTheme.colorScheme.onPrimary,
-                                selectedTextColor = MaterialTheme.colorScheme.primary
+            Column {
+                AnimatedVisibility(visible = !isOnline) {
+                    //in landscape nothing is under it, so it keeps itself clear of the gesture bar
+                    OfflineBanner(modifier = if (landscape) Modifier.navigationBarsPadding() else Modifier)
+                }
+                if (!landscape) {
+                    NavigationBar {
+                        AtlasTab.entries.forEach { tab ->
+                            val selected = currentRoute == tab.route
+                            NavigationBarItem(
+                                selected = selected,
+                                onClick = { openTab(tab) },
+                                //label is already shown under the icon so the icon doesn't need its own description
+                                icon = { TabIcon(tab = tab, selected = selected, pinCount = pinCount) },
+                                label = { Text(stringResource(tab.labelRes)) },
+                                //strong teal pill with a white icon for the open tab, so it's obvious which tab you're on
+                                colors = NavigationBarItemDefaults.colors(
+                                    indicatorColor = MaterialTheme.colorScheme.primary,
+                                    selectedIconColor = MaterialTheme.colorScheme.onPrimary,
+                                    selectedTextColor = MaterialTheme.colorScheme.primary
+                                )
                             )
-                        )
+                        }
                     }
                 }
             }

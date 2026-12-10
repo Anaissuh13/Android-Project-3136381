@@ -363,6 +363,10 @@ private fun PlaceTabs(
                     state = viewModel.factsState,
                     showPhoto = showPhotoInFacts,
                     onRetry = viewModel::retry,
+                    //sliding over to the my additions tab, the same way tapping that tab does
+                    onAddOwnFact = {
+                        scope.launch { pagerState.animateScrollToPage(DetailTab.MY_ADDITIONS.ordinal) }
+                    },
                     onOpenWikipedia = onOpenWikipedia
                 )
                 DetailTab.TO_VISIT -> ToVisitTab(

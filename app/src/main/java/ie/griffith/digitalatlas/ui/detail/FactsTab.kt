@@ -43,6 +43,8 @@ fun FactsTab(
     //true in portrait. in landscape the photo is already the banner in the side header, so it isn't repeated here
     showPhoto: Boolean,
     onRetry: () -> Unit,
+    //switches to the my additions tab, used when the place has no wikipedia article
+    onAddOwnFact: () -> Unit,
     onOpenWikipedia: (String) -> Unit
 ) {
     when (state) {
@@ -50,10 +52,13 @@ fun FactsTab(
             CircularProgressIndicator()
         }
         is FactsState.Loaded -> FactsContent(state.summary, showPhoto, onOpenWikipedia)
+        //Milestone 3: no article, so offering to write their own fact instead of a dead end
         FactsState.NotFound -> EmptyState(
             icon = Icons.AutoMirrored.Outlined.MenuBook,
             title = stringResource(R.string.facts_not_found_title),
-            message = stringResource(R.string.facts_not_found_message)
+            message = stringResource(R.string.facts_not_found_message),
+            actionLabel = stringResource(R.string.add_own_fact),
+            onAction = onAddOwnFact
         )
         FactsState.Error -> EmptyState(
             icon = Icons.Outlined.CloudOff,
