@@ -19,6 +19,8 @@ import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Map
 import androidx.compose.material.icons.outlined.PushPin
 import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -45,6 +47,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
@@ -58,6 +61,7 @@ import ie.griffith.digitalatlas.ui.map.MapViewModel
 import ie.griffith.digitalatlas.ui.map.mapButtonColor
 import ie.griffith.digitalatlas.ui.map.mapButtonIconColor
 import ie.griffith.digitalatlas.ui.pinned.PinnedScreen
+
 
 //keeping both tabs in one enum so the bottom bar, the side rail and the navhost read from the same list
 //filled icon when selected and outlined when not, so the current tab is obvious
@@ -89,6 +93,8 @@ fun MainScreen(
     //created here instead of inside the map tab so the pinned tab can reach it too.
     //viewModel() out here belongs to the activity, so it lives as long as MainActivity does
     val mapViewModel: MapViewModel = viewModel()
+    //counting how many pins there are, for the badge on the pinned tab
+    val pinCount = mapViewModel.pins.collectAsStateWithLifecycle().value.size
 
     //Milestone 3: in landscape there's no top bar and no bottom bar, the tabs and settings move into
     //a side rail on the left that can be hidden, so the map gets as much of the screen as possible
@@ -140,12 +146,7 @@ fun MainScreen(
                             selected = selected,
                             onClick = { openTab(tab) },
                             //label is already shown under the icon so the icon doesn't need its own description
-                            icon = {
-                                Icon(
-                                    imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                    contentDescription = null
-                                )
-                            },
+                            icon = { TabIcon(tab = tab, selected = selected, pinCount = pinCount) },
                             label = { Text(stringResource(tab.labelRes)) },
                             //strong teal pill with a white icon for the open tab, so it's obvious which tab you're on
                             colors = NavigationBarItemDefaults.colors(
@@ -183,12 +184,7 @@ fun MainScreen(
                         NavigationRailItem(
                             selected = selected,
                             onClick = { openTab(tab) },
-                            icon = {
-                                Icon(
-                                    imageVector = if (selected) tab.selectedIcon else tab.unselectedIcon,
-                                    contentDescription = null
-                                )
-                            },
+                            icon = { TabIcon(tab = tab, selected = selected, pinCount = pinCount) },
                             label = { Text(stringResource(tab.labelRes)) },
                             colors = NavigationRailItemDefaults.colors(
                                 indicatorColor = MaterialTheme.colorScheme.primary,
@@ -248,5 +244,28 @@ fun MainScreen(
                 }
             }
         }
+    }
+}
+
+//the tab's icon, filled when it's open. the pinned tab also gets a small coral badge with how many
+//pins there are, so the user can see it without opening the tab
+@Composable
+private fun TabIcon(tab: AtlasTab, selected: Boolean, pinCount: Int) {
+    val icon = if (selected) tab.selectedIcon else tab.unselectedIcon
+    if (tab == AtlasTab.PINNED && pinCount > 0) {
+        BadgedBox(
+            badge = {
+                Badge(
+                    containerColor = MaterialTheme.colorScheme.tertiary,
+                    contentColor = MaterialTheme.colorScheme.onTertiary
+                ) {
+                    Text(text = pinCount.toString())
+                }
+            }
+        ) {
+            Icon(imageVector = icon, contentDescription = null)
+        }
+    } else {
+        Icon(imageVector = icon, contentDescription = null)
     }
 }

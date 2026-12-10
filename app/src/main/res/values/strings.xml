@@ -84,10 +84,6 @@
     <string name="note_counter">%1$d/%2$d</string>
     <string name="save">Save</string>
     <string name="cancel">Cancel</string>
-    <string name="remove">Remove</string>
-    <string name="remove_pin_title">Remove %1$s?</string>
-    <string name="remove_pin_message">It will be taken off your pinned places and the map, along with its note.</string>
-
 
     <!--pin button on the details page-->
     <string name="pin_place_cd">Pin this place</string>
@@ -151,4 +147,17 @@
     <string name="clear">Clear</string>
     <string name="clear_cache_dialog_title">Clear cached places?</string>
     <string name="clear_cache_dialog_message">Recently viewed places and their saved facts will be removed. Your pins and additions stay.</string>
+
+    <!--pinned tab: filter, sort and undo-->
+    <string name="filter_all">All (%1$d)</string>
+    <string name="filter_count">%1$s (%2$d)</string>
+    <string name="sort_cd">Sort pins</string>
+    <string name="sort_newest">Newest first</string>
+    <string name="sort_oldest">Oldest first</string>
+    <string name="sort_name">Name (A to Z)</string>
+    <string name="no_filtered_pins_title">No pins here</string>
+    <string name="no_filtered_pins_message">None of your pinned places have this status yet.</string>
+    <string name="show_all">Show all</string>
+    <string name="pin_removed">%1$s removed</string>
+    <string name="undo">Undo</string>
 </resources>

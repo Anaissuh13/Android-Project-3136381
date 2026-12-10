@@ -40,4 +40,9 @@ class PinRepository(context: Context) {
     suspend fun unpin(pin: PinnedPlace) {
         dao.delete(pin)
     }
+
+    //putting a removed pin back for undo. it still has its old id, note and date, so it comes back exactly as it was
+    suspend fun restore(pin: PinnedPlace) {
+        dao.insert(pin)
+    }
 }

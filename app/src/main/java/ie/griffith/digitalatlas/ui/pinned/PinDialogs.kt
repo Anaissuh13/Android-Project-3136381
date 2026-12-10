@@ -6,12 +6,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -79,35 +75,6 @@ fun EditPinDialog(
         confirmButton = {
             TextButton(onClick = { onSave(status, note) }) {
                 Text(text = stringResource(R.string.save))
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(text = stringResource(R.string.cancel))
-            }
-        }
-    )
-}
-
-//asking before deleting, since removing a pin also throws away its note
-@Composable
-fun RemovePinDialog(
-    pin: PinnedPlace,
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        icon = { Icon(imageVector = Icons.Outlined.Delete, contentDescription = null) },
-        title = { Text(text = stringResource(R.string.remove_pin_title, pin.name)) },
-        text = { Text(text = stringResource(R.string.remove_pin_message)) },
-        confirmButton = {
-            //red text so it's clear this button deletes something
-            TextButton(
-                onClick = onConfirm,
-                colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)
-            ) {
-                Text(text = stringResource(R.string.remove))
             }
         },
         dismissButton = {

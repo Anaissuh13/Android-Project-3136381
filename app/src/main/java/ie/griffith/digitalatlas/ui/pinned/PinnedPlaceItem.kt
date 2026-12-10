@@ -1,12 +1,15 @@
 package ie.griffith.digitalatlas.ui.pinned
 
 import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Edit
@@ -14,7 +17,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
+import androidx.compose.material3.Surface
+import androidx.compose.material3.SwipeToDismissBox
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -28,7 +34,7 @@ import ie.griffith.digitalatlas.ui.components.TagLabel
 import java.text.DateFormat
 import java.util.Date
 
-//the text shown for each status, used by the list and the edit dialog
+//the text shown for each status, used by the list, the filter chips and the edit dialog
 @StringRes
 fun PinStatus.labelRes(): Int = when (this) {
     PinStatus.WANT_TO_VISIT -> R.string.status_want_to_visit
@@ -36,7 +42,8 @@ fun PinStatus.labelRes(): Int = when (this) {
 }
 
 //one pinned place in the list. tapping the card flies to it on the map,
-//the two icons on the right edit or remove it
+//the two icons on the right edit or remove it.
+//Milestone 3: the card can also be swiped to the left to remove it
 @Composable
 fun PinnedPlaceItem(
     pin: PinnedPlace,
@@ -45,7 +52,40 @@ fun PinnedPlaceItem(
     onRemove: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    OutlinedCard(onClick = onClick, modifier = modifier.fillMaxWidth()) {
+    val swipeState = rememberSwipeToDismissBoxState()
+    SwipeToDismissBox(
+        state = swipeState,
+        //only right to left, so a sideways scroll of the chips above can't remove a pin by accident
+        enableDismissFromStartToEnd = false,
+        //called once the card has been swiped far enough and let go
+        onDismiss = { onRemove() },
+        backgroundContent = { RemoveBackground() },
+        modifier = modifier
+    ) {
+        PinCard(pin = pin, onClick = onClick, onEdit = onEdit, onRemove = onRemove)
+    }
+}
+
+//the red area that shows behind the card while it's being swiped, with a bin icon on the right
+@Composable
+private fun RemoveBackground() {
+    Surface(
+        //same corners as the card so the red doesn't stick out around it
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.errorContainer,
+        contentColor = MaterialTheme.colorScheme.onErrorContainer,
+        modifier = Modifier.fillMaxSize()
+    ) {
+        Box(contentAlignment = Alignment.CenterEnd, modifier = Modifier.padding(end = 24.dp)) {
+            //decorative, the delete button on the card is what screen readers use
+            Icon(imageVector = Icons.Outlined.Delete, contentDescription = null)
+        }
+    }
+}
+
+@Composable
+private fun PinCard(pin: PinnedPlace, onClick: () -> Unit, onEdit: () -> Unit, onRemove: () -> Unit) {
+    OutlinedCard(onClick = onClick, modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier.padding(start = 16.dp, top = 12.dp, bottom = 12.dp, end = 4.dp),
             verticalAlignment = Alignment.Top
@@ -89,7 +129,8 @@ fun PinnedPlaceItem(
                     modifier = Modifier.padding(top = 8.dp)
                 )
             }
-            //descriptions include the place name so a screen reader says "edit Galway", not just "edit"
+            //descriptions include the place name so a screen reader says "edit Galway", not just "edit".
+            //the delete button stays even with swiping, since not everyone can do the swipe gesture
             IconButton(onClick = onEdit) {
                 Icon(
                     imageVector = Icons.Outlined.Edit,
