@@ -19,9 +19,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedCard
 import androidx.compose.material3.Surface
 import androidx.compose.material3.SwipeToDismissBox
+import androidx.compose.material3.SwipeToDismissBoxDefaults
+import androidx.compose.material3.SwipeToDismissBoxState
+import androidx.compose.material3.SwipeToDismissBoxValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberSwipeToDismissBoxState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -33,6 +38,7 @@ import ie.griffith.digitalatlas.data.local.PinnedPlace
 import ie.griffith.digitalatlas.ui.components.TagLabel
 import java.text.DateFormat
 import java.util.Date
+
 
 //the text shown for each status, used by the list, the filter chips and the edit dialog
 @StringRes
@@ -52,13 +58,22 @@ fun PinnedPlaceItem(
     onRemove: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val swipeState = rememberSwipeToDismissBoxState()
+    //plain remember on purpose, not rememberSwipeToDismissBoxState(): that one uses rememberSaveable, so the
+    //LazyColumn saves the "swiped away" position under the pin's id, and when undo brings the same pin back
+    //it restores that position and the swipe box removes the pin again straight away
+    val threshold = SwipeToDismissBoxDefaults.positionalThreshold
+    val swipeState = remember { SwipeToDismissBoxState(SwipeToDismissBoxValue.Settled, threshold) }
+    //always the newest onRemove, without making a new lambda each time the list redraws
+    val currentOnRemove by rememberUpdatedState(onRemove)
+    val onDismiss: (SwipeToDismissBoxValue) -> Unit = remember { { currentOnRemove() } }
     SwipeToDismissBox(
         state = swipeState,
         //only right to left, so a sideways scroll of the chips above can't remove a pin by accident
         enableDismissFromStartToEnd = false,
-        //called once the card has been swiped far enough and let go
-        onDismiss = { onRemove() },
+        //called once the card has been swiped far enough and let go. the swipe box calls this again
+        //every time the lambda changes while the card is swiped away, so it has to stay the same object,
+        //otherwise a redraw (e.g. after undo) removes the pin a second time
+        onDismiss = onDismiss,
         backgroundContent = { RemoveBackground() },
         modifier = modifier
     ) {

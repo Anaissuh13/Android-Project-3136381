@@ -133,7 +133,9 @@ fun PinnedScreen(
                                 onClick = { onPinClick(pin) },
                                 onEdit = { editingPin = pin },
                                 onRemove = { remove(pin) },
-                                modifier = Modifier.animateItem()
+                                //no fade out: a removed card is dropped straight away, so if undo brings
+                                //the pin back it gets a fresh card instead of the old swiped-away one
+                                modifier = Modifier.animateItem(fadeOutSpec = null)
                             )
                         }
                     }
