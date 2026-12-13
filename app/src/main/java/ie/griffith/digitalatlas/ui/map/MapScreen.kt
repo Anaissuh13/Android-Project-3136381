@@ -58,6 +58,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import ie.griffith.digitalatlas.ui.theme.CoralTertiaryLight
 import android.net.Uri
 import android.provider.Settings
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.ui.draw.clipToBounds
@@ -68,7 +70,10 @@ import ie.griffith.digitalatlas.sensors.AccelerometerEffect
 import ie.griffith.digitalatlas.sensors.ShakeDetector
 import ie.griffith.digitalatlas.sensors.TiltPanner
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.Dp
 
 
@@ -117,6 +122,15 @@ fun MapScreen(
     //pixels per dp, used to size the pins and the blue dot the same on every screen
     val screenDensity = LocalDensity.current.density
     val lifecycleOwner = LocalLifecycleOwner.current
+    //touching the map or its buttons takes the focus away from the search box, which closes the keyboard
+    //and the recently viewed list. it only notices the touch, the map still gets it as normal
+    val focusManager = LocalFocusManager.current
+    val closeSearchOnTouch = Modifier.pointerInput(Unit) {
+        awaitEachGesture {
+            awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+            focusManager.clearFocus()
+        }
+    }
 
     //rememberSaveable survives switching tabs, so the map reopens where the user left it
     var savedLat by rememberSaveable { mutableDoubleStateOf(START_LAT) }
@@ -333,7 +347,8 @@ fun MapScreen(
             //was drawn over the side rail in landscape
             modifier = Modifier
                 .fillMaxSize()
-                .clipToBounds(),
+                .clipToBounds()
+                .then(closeSearchOnTouch),
             //update runs again whenever the theme or the selected point changes
             update = { map ->
                 //darkening the tiles in dark mode so the map isn't bright white
@@ -415,6 +430,7 @@ fun MapScreen(
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(top = 20.dp, end = 16.dp)
+                .then(closeSearchOnTouch)
         )
 
         //card slides up from the bottom when a place is selected and back down when it's closed

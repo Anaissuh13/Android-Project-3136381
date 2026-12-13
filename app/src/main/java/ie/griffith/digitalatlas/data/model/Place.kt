@@ -10,6 +10,6 @@ data class Place(
     val longitude: Double,
     //null when osm doesn't have it, which is common for villages
     val population: Long?,
-    //english wikipedia article title if osm links one, used for the facts tab tomorrow
+    //english wikipedia article title if osm links one, used for the facts tab
     val wikipediaTitle: String?
 )

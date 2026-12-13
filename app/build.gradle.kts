@@ -23,7 +23,7 @@ android {
     buildTypes {
         release {
             //R8 (enabled below) shrinks and optimises all the code and removes unused resources, the release apk
-            //goes from about 3.1mb to 2.2mb. signed with the debug key only so the release build can be tested on the emulator
+            //goes from about 3.1mb to 2.2mb.                                                                                                                                                                                                                                              signed with the debug key only so the release build can be tested on the emulator
             signingConfig = signingConfigs.getByName("debug")
             optimization {
                 enable = true

@@ -1,5 +1,6 @@
 package ie.griffith.digitalatlas.ui.map
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -69,6 +70,8 @@ fun MapSearchBar(
     //whether the search box is selected, the recent places only show while it is
     var focused by remember { mutableStateOf(false) }
     val showRecent = focused && query.isEmpty() && recentPlaces.isNotEmpty()
+    //back closes the recently viewed list first instead of leaving the app
+    BackHandler(enabled = showRecent) { focusManager.clearFocus() }
 
     Column(modifier = modifier) {
         Surface(
